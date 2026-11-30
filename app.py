@@ -73,6 +73,25 @@ PAYER_COLORS = {
     "Miscellaneous/Other": GREEN, "Department of Corrections": GREY, "Other payers": GREY,
 }
 
+# Light-mode counterpart palette: deeper clinical hues for crisp WCAG contrast on light surfaces.
+LIGHT_BLUE, LIGHT_ORANGE, LIGHT_AQUA, LIGHT_YELLOW, LIGHT_MAGENTA = (
+    "#0284C7", "#EA580C", "#0D9488", "#D97706", "#DB2777",
+)
+LIGHT_VIOLET, LIGHT_RED, LIGHT_GREEN, LIGHT_GREY = "#7C3AED", "#DC2626", "#059669", "#64748B"
+LIGHT_SEVERITY_COLORS = {
+    "Minor": "#60A5FA",
+    "Moderate": "#0284C7",
+    "Major": "#7C3AED",
+    "Extreme": "#EA580C",
+}
+LIGHT_HEAT_SCALE = ["#E0F2FE", "#7DD3FC", "#0EA5E9", "#0D9488", "#F59E0B"]
+LIGHT_PAYER_COLORS = {
+    "Medicare": LIGHT_BLUE, "Medicaid": LIGHT_ORANGE, "Private Health Insurance": LIGHT_AQUA,
+    "Blue Cross/Blue Shield": LIGHT_YELLOW, "Managed Care, Unspecified": LIGHT_MAGENTA,
+    "Self-Pay": LIGHT_VIOLET, "Federal/State/Local/VA": LIGHT_RED,
+    "Miscellaneous/Other": LIGHT_GREEN, "Department of Corrections": LIGHT_GREY, "Other payers": LIGHT_GREY,
+}
+
 # CCSR diagnosis codes start with a 3-letter body-system prefix defined by AHRQ.
 # This table turns "CIR012" into a readable category such as "Circulatory system".
 CCSR_BODY_SYSTEMS = {
@@ -130,21 +149,94 @@ def _hud_svg(paths: str, size: int = 15, viewbox: str = "0 0 24 24", color: str 
     )
 
 
-def _medical_cross_svg(size: int, grad_id: str) -> str:
-    """Neon medical cross + ECG pulse mark used on login and telemetry headers."""
+def is_dark_mode() -> bool:
+    """Return True when the app is in Dark Mode (persisted across login and dashboard)."""
+    return bool(st.session_state.get("dark_mode", True))
+
+
+def _sync_dark_mode(source_key: str) -> None:
+    """Keep persistent dark_mode state synchronized with whichever theme toggle changed."""
+    st.session_state["dark_mode"] = bool(st.session_state.get(source_key, True))
+
+
+def theme_palette() -> dict:
+    """Return active chart and KPI color palette for the current theme mode."""
+    if is_dark_mode():
+        return {
+            "dark": True,
+            "BLUE": BLUE,
+            "ORANGE": ORANGE,
+            "AQUA": AQUA,
+            "YELLOW": YELLOW,
+            "MAGENTA": MAGENTA,
+            "VIOLET": VIOLET,
+            "RED": RED,
+            "GREEN": GREEN,
+            "GREY": GREY,
+            "ACCENT": "#38BDF8",
+            "MEDIAN_KPI": "#60A5FA",
+            "SEVERITY_COLORS": SEVERITY_COLORS,
+            "HEAT_SCALE": HEAT_SCALE,
+            "PAYER_COLORS": PAYER_COLORS,
+        }
+    return {
+        "dark": False,
+        "BLUE": LIGHT_BLUE,
+        "ORANGE": LIGHT_ORANGE,
+        "AQUA": LIGHT_AQUA,
+        "YELLOW": LIGHT_YELLOW,
+        "MAGENTA": LIGHT_MAGENTA,
+        "VIOLET": LIGHT_VIOLET,
+        "RED": LIGHT_RED,
+        "GREEN": LIGHT_GREEN,
+        "GREY": LIGHT_GREY,
+        "ACCENT": "#0284C7",
+        "MEDIAN_KPI": "#2563EB",
+        "SEVERITY_COLORS": LIGHT_SEVERITY_COLORS,
+        "HEAT_SCALE": LIGHT_HEAT_SCALE,
+        "PAYER_COLORS": LIGHT_PAYER_COLORS,
+    }
+
+
+def _medical_cross_svg(size: int, grad_id: str, dark: bool = True) -> str:
+    """Medical cross + ECG pulse mark used on login and telemetry headers."""
+    if dark:
+        s0, s1, s2 = "#A5F3FC", "#38BDF8", "#0EA5E9"
+        outer_fill = "rgba(14,165,233,0.20)"
+        inner_stroke = "rgba(224,242,254,0.58)"
+        pulse_stroke = "#E0F2FE"
+    else:
+        s0, s1, s2 = "#38BDF8", "#0284C7", "#1D4ED8"
+        outer_fill = "rgba(2,132,199,0.14)"
+        inner_stroke = "rgba(2,132,199,0.34)"
+        pulse_stroke = "#0369A1"
     return (
         f'<svg width="{size}" height="{size}" viewBox="0 0 48 48" fill="none" '
         f'xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'
         f'<defs><linearGradient id="{grad_id}" x1="6" y1="6" x2="42" y2="42" gradientUnits="userSpaceOnUse">'
-        f'<stop offset="0%" stop-color="#A5F3FC"/><stop offset="50%" stop-color="#38BDF8"/>'
-        f'<stop offset="100%" stop-color="#0EA5E9"/></linearGradient></defs>'
+        f'<stop offset="0%" stop-color="{s0}"/><stop offset="50%" stop-color="{s1}"/>'
+        f'<stop offset="100%" stop-color="{s2}"/></linearGradient></defs>'
         f'<path d="M18 6H30V18H42V30H30V42H18V30H6V18H18V6Z" '
-        f'fill="rgba(14,165,233,0.20)" stroke="url(#{grad_id})" stroke-width="2.3" stroke-linejoin="round"/>'
+        f'fill="{outer_fill}" stroke="url(#{grad_id})" stroke-width="2.3" stroke-linejoin="round"/>'
         f'<path d="M20.2 9.5H27.8V20.2H38.5V27.8H27.8V38.5H20.2V27.8H9.5V20.2H20.2V9.5Z" '
-        f'stroke="rgba(224,242,254,0.58)" stroke-width="1.1" stroke-linejoin="round"/>'
+        f'stroke="{inner_stroke}" stroke-width="1.1" stroke-linejoin="round"/>'
         f'<path d="M10 24.5H16.2L19.4 17L23.5 31.2L27.1 20L29.6 24.5H38" '
-        f'stroke="#E0F2FE" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>'
+        f'stroke="{pulse_stroke}" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>'
         f'</svg>'
+    )
+
+
+def _hero_pulse_svg(dark: bool = True) -> str:
+    """ECG pulse line mark rendered next to the dashboard hero title."""
+    stroke = "#38BDF8" if dark else "#0284C7"
+    c1 = "#A5F3FC" if dark else "#0EA5E9"
+    c2 = "#2DD4BF" if dark else "#0D9488"
+    return (
+        '<svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'
+        '<path d="M3.5 18.5H10.2L14 7.5L19.4 28.5L23.4 14.5L26.2 18.5H32.5" '
+        f'stroke="{stroke}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>'
+        f'<circle cx="14" cy="7.5" r="2" fill="{c1}"/><circle cx="19.4" cy="28.5" r="2" fill="{c2}"/>'
+        '</svg>'
     )
 
 
@@ -289,13 +381,14 @@ def verify_credentials(username: str, password: str) -> bool:
 
 
 def init_auth_state() -> None:
-    """Ensure authentication keys exist in st.session_state."""
+    """Ensure authentication and theme keys exist in st.session_state."""
     st.session_state.setdefault("authenticated", False)
     st.session_state.setdefault("auth_user", "")
     st.session_state.setdefault("auth_mode", "")
     st.session_state.setdefault("remember_me", False)
     st.session_state.setdefault("remembered_user", "")
-    st.session_state.setdefault("login_dark_mode", True)
+    st.session_state.setdefault("dark_mode", True)
+    st.session_state.setdefault("login_dark_mode", bool(st.session_state["dark_mode"]))
 
 
 def sign_in_user(username: str, mode: str) -> None:
@@ -363,17 +456,19 @@ def inject_theme_css(authenticated: bool) -> None:
     login_only_css = ""
     dash_bg_css = ""
     if authenticated:
-        dash_bg_css = _fixed_bg_css(
-            DASHBOARD_BG_FILE,
-            app_bg_color="#02091E",
-            overlay="linear-gradient(180deg, rgba(2, 10, 26, 0.24) 0%, rgba(2, 10, 26, 0.14) 50%, rgba(2, 10, 26, 0.28) 100%)",
-            bg_filter="brightness(1.06) saturate(1.06)",
-            opacity="1",
-        )
-        hosp_mtime = LOGIN_BG_FILE.stat().st_mtime_ns if LOGIN_BG_FILE.is_file() else 0
-        hosp_b64 = load_asset_b64(str(LOGIN_BG_FILE), hosp_mtime)
-        if hosp_b64:
-            dash_bg_css += f"""
+        dark = is_dark_mode()
+        if dark:
+            dash_bg_css = _fixed_bg_css(
+                DASHBOARD_BG_FILE,
+                app_bg_color="#02091E",
+                overlay="linear-gradient(180deg, rgba(2, 10, 26, 0.24) 0%, rgba(2, 10, 26, 0.14) 50%, rgba(2, 10, 26, 0.28) 100%)",
+                bg_filter="brightness(1.06) saturate(1.06)",
+                opacity="1",
+            )
+            hosp_mtime = LOGIN_BG_FILE.stat().st_mtime_ns if LOGIN_BG_FILE.is_file() else 0
+            hosp_b64 = load_asset_b64(str(LOGIN_BG_FILE), hosp_mtime)
+            if hosp_b64:
+                dash_bg_css += f"""
         .ms-hero::after {{
             content: "";
             position: absolute;
@@ -388,7 +483,35 @@ def inject_theme_css(authenticated: bool) -> None:
             -webkit-mask-image: linear-gradient(96deg, transparent 0%, transparent 46%, rgba(0, 0, 0, 0.35) 66%, rgba(0, 0, 0, 0.92) 100%);
             mask-image: linear-gradient(96deg, transparent 0%, transparent 46%, rgba(0, 0, 0, 0.35) 66%, rgba(0, 0, 0, 0.92) 100%);
         }}
-            """
+                """
+        else:
+            light_dash_bg = LOGIN_BG_LIGHT_FILE if LOGIN_BG_LIGHT_FILE.is_file() else DASHBOARD_BG_FILE
+            dash_bg_css = _fixed_bg_css(
+                light_dash_bg,
+                app_bg_color="#EDF5FE",
+                overlay="linear-gradient(180deg, rgba(244, 249, 255, 0.84) 0%, rgba(237, 245, 254, 0.88) 50%, rgba(240, 247, 255, 0.90) 100%)",
+                bg_filter="brightness(1.03) saturate(0.95)",
+                opacity="1",
+            )
+            hosp_mtime = LOGIN_BG_LIGHT_FILE.stat().st_mtime_ns if LOGIN_BG_LIGHT_FILE.is_file() else 0
+            hosp_b64 = load_asset_b64(str(LOGIN_BG_LIGHT_FILE), hosp_mtime)
+            if hosp_b64:
+                dash_bg_css += f"""
+        .ms-hero::after {{
+            content: "";
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 1;
+            background-image: url("data:image/jpeg;base64,{hosp_b64}");
+            background-size: 860px auto;
+            background-position: right -300px top 62%;
+            background-repeat: no-repeat;
+            opacity: 0.62;
+            -webkit-mask-image: linear-gradient(96deg, transparent 0%, transparent 46%, rgba(0, 0, 0, 0.32) 66%, rgba(0, 0, 0, 0.88) 100%);
+            mask-image: linear-gradient(96deg, transparent 0%, transparent 46%, rgba(0, 0, 0, 0.32) 66%, rgba(0, 0, 0, 0.88) 100%);
+        }}
+                """
         dash_bg_css += """
         [data-testid="stAppViewContainer"] {
             height: 100vh !important;
@@ -862,14 +985,42 @@ def inject_theme_css(authenticated: bool) -> None:
             color: #F8FAFC !important;
             font-weight: 600 !important;
         }
-        [data-testid="stCheckbox"] label > div:first-of-type {
+        [data-testid="stCheckbox"]:not(:has(input[role="switch"])) label > div:first-of-type {
             border-radius: 6px !important;
             border-color: rgba(56, 189, 248, 0.45) !important;
             transition: box-shadow 0.18s ease, background-color 0.18s ease !important;
         }
-        [data-testid="stCheckbox"] label[data-selected="true"] > div:first-of-type,
-        [data-testid="stCheckbox"] label:has(input:checked) > div:first-of-type {
+        [data-testid="stCheckbox"]:not(:has(input[role="switch"])) label[data-selected="true"] > div:first-of-type,
+        [data-testid="stCheckbox"]:not(:has(input[role="switch"])) label:has(input:checked) > div:first-of-type {
             box-shadow: 0 0 10px rgba(56, 189, 248, 0.65) !important;
+        }
+
+        /* Sidebar Dark/Light Mode toggle pill */
+        .st-key-dash_dark_pill {
+            margin: 0.15rem 0 0.55rem 0 !important;
+        }
+        .st-key-dash_dark_pill [data-testid="stCheckbox"] label {
+            flex-direction: row-reverse !important;
+            justify-content: space-between !important;
+            gap: 10px !important;
+            min-height: 38px !important;
+            padding: 0.40rem 0.78rem !important;
+        }
+        .st-key-dash_dark_pill [data-testid="stCheckbox"] [data-testid="stWidgetLabel"] {
+            justify-content: flex-start !important;
+            gap: 8px !important;
+        }
+        .st-key-dash_dark_pill [data-testid="stCheckbox"] [data-testid="stWidgetLabel"]::before {
+            content: "";
+            width: 15px;
+            height: 15px;
+            flex-shrink: 0;
+            background: #38BDF8;
+            -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z'/%3E%3C/svg%3E") center / contain no-repeat;
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z'/%3E%3C/svg%3E") center / contain no-repeat;
+        }
+        .st-key-dash_dark_pill [data-testid="stCheckbox"] label > div:first-of-type {
+            border-radius: 999px !important;
         }
 
         /* Segmented HUD radio switcher matching tab dock */
@@ -969,8 +1120,681 @@ def inject_theme_css(authenticated: bool) -> None:
             box-shadow: 0 0 18px rgba(248, 113, 113, 0.28), inset 0 -2px 0 rgba(248, 113, 113, 0.85) !important;
         }
         """
+        if not dark:
+            dash_bg_css += """
+        :root {
+            --ms-bg: #EDF5FE;
+            --ms-surface: rgba(255, 255, 255, 0.94);
+            --ms-surface-2: #F8FAFC;
+            --ms-border: rgba(148, 163, 184, 0.28);
+            --ms-border-cyan: rgba(14, 165, 233, 0.32);
+            --ms-cyan: #0284C7;
+            --ms-teal: #0D9488;
+            --ms-indigo: #4F46E5;
+            --ms-amber: #EA580C;
+            --ms-text: #0F172A;
+            --ms-muted: #475569;
+        }
+        html, body, [class*="css"] {
+            color: #0F172A;
+        }
+        [data-testid="stMain"] [data-testid="stMarkdownContainer"] p,
+        [data-testid="stMain"] [data-testid="stMarkdownContainer"] li {
+            color: #1E293B !important;
+        }
+        [data-testid="stMain"] [data-testid="stMarkdownContainer"] strong {
+            color: #0F172A !important;
+        }
+        [data-testid="stCaptionContainer"] p,
+        .stCaption {
+            color: #475569 !important;
+        }
+
+        /* Header & popover menus */
+        [data-testid="stHeader"] {
+            background: rgba(255, 255, 255, 0.84) !important;
+            border-bottom: 1px solid rgba(14, 165, 233, 0.20) !important;
+            box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05) !important;
+        }
+        [data-testid="stHeader"] button,
+        [data-testid="stExpandSidebarButton"],
+        [data-testid="stSidebarCollapseButton"] {
+            color: #334155 !important;
+        }
+        [data-testid="stHeader"] button svg,
+        [data-testid="stExpandSidebarButton"] svg,
+        [data-testid="stSidebarCollapseButton"] svg {
+            color: #334155 !important;
+            fill: currentColor !important;
+        }
+        [data-testid="stAppDeployButton"] button {
+            background: linear-gradient(135deg, #EFF6FF, #E0F2FE) !important;
+            border: 1px solid rgba(14, 165, 233, 0.42) !important;
+            color: #0369A1 !important;
+            box-shadow: 0 2px 10px rgba(2, 132, 199, 0.12) !important;
+        }
+        [data-testid="stAppDeployButton"] button:hover {
+            border-color: #0284C7 !important;
+            background: linear-gradient(135deg, #E0F2FE, #BAE6FD) !important;
+            box-shadow: 0 4px 14px rgba(2, 132, 199, 0.20) !important;
+        }
+        [data-testid="stMainMenuPopover"] [role="menu"],
+        [data-baseweb="popover"] > div,
+        [role="tooltip"] {
+            background: rgba(255, 255, 255, 0.98) !important;
+            border: 1px solid rgba(14, 165, 233, 0.28) !important;
+            box-shadow: 0 14px 34px rgba(15, 23, 42, 0.12) !important;
+            color: #0F172A !important;
+        }
+        [data-testid="stMainMenuPopover"] [role="menuitem"],
+        [data-testid="stMainMenuPopover"] span,
+        [role="tooltip"] p,
+        [role="tooltip"] div {
+            color: #0F172A !important;
+        }
+
+        /* Light clinical sidebar */
+        [data-testid="stSidebar"] {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(244, 248, 255, 0.98) 100%) !important;
+            border-right: 1px solid rgba(14, 165, 233, 0.22) !important;
+            box-shadow: 4px 0 28px rgba(15, 23, 42, 0.06), inset -1px 0 0 rgba(14, 165, 233, 0.16) !important;
+        }
+        [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p {
+            color: #334155 !important;
+        }
+        [data-testid="stSidebar"] [data-testid="stCaptionContainer"] p {
+            color: #475569 !important;
+        }
+        [data-testid="stSidebar"] .ms-sidebar-brand {
+            background: linear-gradient(135deg, #EFF6FF, #E0F2FE) !important;
+            border: 1px solid #BAE6FD !important;
+            box-shadow:
+                0 6px 18px rgba(2, 132, 199, 0.08),
+                inset 0 1px 0 #FFFFFF,
+                inset 0 -2px 0 rgba(2, 132, 199, 0.45) !important;
+        }
+        .ms-sidebar-brand-title {
+            color: #0F172A !important;
+        }
+        .ms-sidebar-brand-sub {
+            color: #0284C7 !important;
+        }
+        [data-testid="stSidebar"] .ms-user-pill {
+            background: #FFFFFF !important;
+            border: 1px solid #CBD5E1 !important;
+            box-shadow: 0 3px 10px rgba(15, 23, 42, 0.05) !important;
+        }
+        .ms-avatar-ring {
+            background: #E0F2FE !important;
+            border: 1px solid #7DD3FC !important;
+        }
+        .ms-user-name {
+            color: #0F172A !important;
+        }
+        .ms-role-tag {
+            color: #0369A1 !important;
+            background: #E0F2FE !important;
+            border: 1px solid #BAE6FD !important;
+        }
+        .st-key-dash_dark_pill [data-testid="stCheckbox"] [data-testid="stWidgetLabel"]::before {
+            background: #0284C7 !important;
+        }
+        .st-key-dash_dark_pill [data-testid="stCheckbox"] label > div:first-of-type {
+            background-color: #CBD5E1 !important;
+            border: 1px solid #94A3B8 !important;
+        }
+        [data-testid="stSidebar"] .ms-filter-group {
+            background: linear-gradient(90deg, rgba(14, 165, 233, 0.13), rgba(14, 165, 233, 0.03) 78%, transparent) !important;
+            border-left: 3px solid #0284C7 !important;
+            color: #0369A1 !important;
+        }
+        [data-testid="stSidebar"] .ms-filter-group svg {
+            color: #0284C7 !important;
+            filter: none !important;
+        }
+        [data-testid="stSidebar"] .react-aria-ComboBox > div:first-of-type:not(:has([data-tag]))::before {
+            background: #0284C7 !important;
+            opacity: 0.85 !important;
+        }
+        [data-testid="stSidebar"] hr {
+            border-color: rgba(148, 163, 184, 0.30) !important;
+        }
+        [data-testid="stSidebar"] .ms-sidebar-telemetry {
+            background: linear-gradient(180deg, #FFFFFF, #F0F9FF) !important;
+            border: 1px solid #BAE6FD !important;
+            box-shadow:
+                0 6px 18px rgba(15, 23, 42, 0.06),
+                inset 0 1px 0 #FFFFFF,
+                inset 0 -2px 0 rgba(2, 132, 199, 0.55) !important;
+        }
+        .ms-sidebar-telemetry-label {
+            color: #475569 !important;
+        }
+        .ms-sidebar-telemetry-val {
+            color: #0F172A !important;
+        }
+        .ms-sidebar-telemetry-sub {
+            color: #0D9488 !important;
+        }
+        [data-testid="stSidebar"] .st-key-logout_btn button {
+            background: #FFFFFF !important;
+            border: 1px solid #CBD5E1 !important;
+            color: #0F172A !important;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05), inset 0 -2px 0 rgba(2, 132, 199, 0.35) !important;
+        }
+        [data-testid="stSidebar"] .st-key-logout_btn button p,
+        [data-testid="stSidebar"] .st-key-logout_btn button span {
+            color: #0F172A !important;
+        }
+        [data-testid="stSidebar"] .st-key-logout_btn button:hover {
+            border-color: #EF4444 !important;
+            background: #FEF2F2 !important;
+            color: #B91C1C !important;
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.14), inset 0 -2px 0 #EF4444 !important;
+        }
+        [data-testid="stSidebar"] .st-key-logout_btn button:hover p,
+        [data-testid="stSidebar"] .st-key-logout_btn button:hover span {
+            color: #B91C1C !important;
+        }
+
+        /* Light multiselects & dropdown menus (match sidebar specificity cleanly) */
+        [data-testid="stMultiSelect"] [data-testid="stWidgetLabel"] p {
+            color: #1E293B !important;
+        }
+        [data-testid="stMultiSelect"]:hover [data-testid="stWidgetLabel"] p,
+        [data-testid="stMultiSelect"]:focus-within [data-testid="stWidgetLabel"] p {
+            color: #0284C7 !important;
+        }
+        [data-testid="stSidebar"] [data-testid="stMultiSelect"] .react-aria-ComboBox > div:first-of-type,
+        [data-testid="stSidebar"] [data-baseweb="select"] > div,
+        [data-testid="stMultiSelect"] .react-aria-ComboBox > div:first-of-type,
+        [data-testid="stMultiSelect"] [data-baseweb="select"] > div {
+            background: #FFFFFF !important;
+            border: 1px solid #CBD5E1 !important;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04) !important;
+            color: #0F172A !important;
+        }
+        [data-testid="stSidebar"] [data-testid="stMultiSelect"] .react-aria-ComboBox > div:first-of-type:hover,
+        [data-testid="stSidebar"] [data-baseweb="select"] > div:hover,
+        [data-testid="stMultiSelect"] .react-aria-ComboBox > div:first-of-type:hover,
+        [data-testid="stMultiSelect"] [data-baseweb="select"] > div:hover {
+            background: #F8FAFC !important;
+            border-color: #38BDF8 !important;
+            box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.12) !important;
+        }
+        [data-testid="stSidebar"] [data-testid="stMultiSelect"] .react-aria-ComboBox:focus-within > div:first-of-type,
+        [data-testid="stSidebar"] [data-testid="stMultiSelect"]:has(input[aria-expanded="true"]) .react-aria-ComboBox > div:first-of-type,
+        [data-testid="stSidebar"] [data-testid="stMultiSelect"]:has([data-tag]) .react-aria-ComboBox > div:first-of-type,
+        [data-testid="stSidebar"] [data-baseweb="select"] > div:focus-within,
+        [data-testid="stMultiSelect"] .react-aria-ComboBox:focus-within > div:first-of-type,
+        [data-testid="stMultiSelect"]:has(input[aria-expanded="true"]) .react-aria-ComboBox > div:first-of-type,
+        [data-testid="stMultiSelect"]:has([data-tag]) .react-aria-ComboBox > div:first-of-type,
+        [data-testid="stMultiSelect"] [data-baseweb="select"] > div:focus-within {
+            background: #FFFFFF !important;
+            border-color: #0284C7 !important;
+            box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.14), inset 0 -2px 0 #0284C7 !important;
+        }
+        [data-testid="stSidebar"] [data-testid="stMultiSelect"] input,
+        [data-testid="stMultiSelect"] input {
+            color: #0F172A !important;
+        }
+        [data-testid="stSidebar"] [data-testid="stMultiSelect"] input::placeholder,
+        [data-testid="stMultiSelect"] input::placeholder,
+        [data-testid="stSidebar"] [data-testid="stMultiSelect"] .react-aria-ComboBox > div:first-of-type > span {
+            color: #64748B !important;
+        }
+        [data-testid="stSidebar"] [data-testid="stMultiSelect"] span[data-tag],
+        [data-testid="stMultiSelect"] span[data-tag],
+        [data-baseweb="tag"] {
+            background: #E0F2FE !important;
+            border: 1px solid #7DD3FC !important;
+            color: #0369A1 !important;
+            box-shadow: none !important;
+        }
+        [data-testid="stSidebar"] [data-testid="stMultiSelect"] span[data-tag] span,
+        [data-testid="stSidebar"] [data-testid="stMultiSelect"] span[data-tag] svg,
+        [data-testid="stMultiSelect"] span[data-tag] span,
+        [data-baseweb="tag"] span,
+        [data-testid="stMultiSelect"] span[data-tag] svg {
+            color: #0369A1 !important;
+        }
+        [data-testid="stMultiSelect"] button[aria-label="Open"] svg,
+        [data-testid="stMultiSelect"] button[aria-label="Clear all"] svg {
+            color: #0284C7 !important;
+        }
+        [data-testid="stMultiSelect"]:has(input[aria-expanded="true"]) button[aria-label="Open"] svg {
+            color: #0369A1 !important;
+        }
+        [data-testid="stMultiSelectDropdown"] {
+            background: rgba(255, 255, 255, 0.98) !important;
+            border: 1px solid #BAE6FD !important;
+            box-shadow: 0 14px 34px rgba(15, 23, 42, 0.12) !important;
+            color: #475569 !important;
+        }
+        [data-testid="stMultiSelectDropdown"] > div,
+        [data-testid="stMultiSelectDropdown"] li,
+        [data-testid="stMultiSelectDropdown"] [role="listbox"] * {
+            color: #475569 !important;
+        }
+        [data-testid="stMultiSelectDropdown"] [role="option"] {
+            color: #1E293B !important;
+        }
+        [data-testid="stMultiSelectDropdown"] [role="option"]:hover,
+        [data-testid="stMultiSelectDropdown"] [role="option"][data-focused="true"] {
+            background: #EFF6FF !important;
+            border-color: #7DD3FC !important;
+            color: #0369A1 !important;
+            box-shadow: none !important;
+        }
+
+        /* Light hero banner */
+        .ms-hero {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(240, 249, 255, 0.94) 100%) !important;
+            border: 1px solid rgba(14, 165, 233, 0.28) !important;
+            box-shadow: 0 14px 38px rgba(15, 23, 42, 0.08), inset 0 1px 0 #FFFFFF !important;
+        }
+        .ms-hero::before {
+            background: linear-gradient(90deg, #0284C7, #0EA5E9, #0D9488, rgba(14, 165, 233, 0.18)) !important;
+        }
+        .ms-chip {
+            background: #EFF6FF !important;
+            border: 1px solid #BAE6FD !important;
+            color: #0369A1 !important;
+        }
+        .ms-chip-teal {
+            background: #CCFBF1 !important;
+            border-color: #5EEAD4 !important;
+            color: #0F766E !important;
+        }
+        [data-testid="stMarkdownContainer"] h1.ms-hero-title,
+        .ms-hero-title {
+            background: linear-gradient(95deg, #0F172A 15%, #0369A1 65%, #0284C7 100%) !important;
+            -webkit-background-clip: text !important;
+            -webkit-text-fill-color: transparent !important;
+        }
+        .ms-hero-sub,
+        [data-testid="stMain"] .ms-hero-sub,
+        [data-testid="stMain"] .ms-hero-sub strong {
+            color: #334155 !important;
+        }
+        [data-testid="stMain"] .ms-hero-sub strong {
+            color: #0F172A !important;
+        }
+
+        /* Light KPI cards */
+        .ms-kpi {
+            background: linear-gradient(172deg, #FFFFFF 0%, #F8FAFC 100%) !important;
+            border: 1px solid rgba(14, 165, 233, 0.22) !important;
+            box-shadow: 0 10px 26px rgba(15, 23, 42, 0.06), inset 0 1px 0 #FFFFFF !important;
+        }
+        .ms-kpi::before {
+            background: radial-gradient(240px 100px at 85% 95%, color-mix(in srgb, var(--kpi-accent, #0284C7) 10%, transparent), transparent 72%) !important;
+        }
+        .ms-kpi:hover {
+            border-color: color-mix(in srgb, var(--kpi-accent, #0284C7) 65%, #94A3B8) !important;
+            box-shadow:
+                0 14px 32px rgba(15, 23, 42, 0.10),
+                0 0 18px color-mix(in srgb, var(--kpi-accent, #0284C7) 16%, transparent) !important;
+        }
+        .ms-kpi-icon {
+            background: color-mix(in srgb, var(--kpi-accent, #0284C7) 12%, #FFFFFF) !important;
+            border: 1px solid color-mix(in srgb, var(--kpi-accent, #0284C7) 36%, transparent) !important;
+        }
+        .ms-kpi-label {
+            color: #475569 !important;
+        }
+        .ms-kpi-value {
+            color: #0F172A !important;
+        }
+        .ms-kpi-sub {
+            color: #64748B !important;
+        }
+        .ms-kpi-wave {
+            opacity: 0.28 !important;
+        }
+
+        /* Light tabs dock */
+        [data-testid="stTabs"] [role="tablist"],
+        [data-baseweb="tab-list"] {
+            background: rgba(255, 255, 255, 0.90) !important;
+            border: 1px solid rgba(14, 165, 233, 0.24) !important;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06), inset 0 1px 0 #FFFFFF !important;
+        }
+        [data-testid="stTabs"] [data-testid="stTab"],
+        [data-testid="stTabs"] [role="tab"],
+        [data-baseweb="tab"] {
+            color: #475569 !important;
+        }
+        [data-testid="stTabs"] [data-testid="stTab"]:hover,
+        [data-testid="stTabs"] [role="tab"]:hover,
+        [data-baseweb="tab"]:hover {
+            color: #0369A1 !important;
+            background: #F0F9FF !important;
+            border-color: #BAE6FD !important;
+        }
+        [data-testid="stTabs"] [data-testid="stTab"][aria-selected="true"],
+        [data-testid="stTabs"] [role="tab"][aria-selected="true"],
+        [data-baseweb="tab"][aria-selected="true"] {
+            color: #FFFFFF !important;
+            background: linear-gradient(135deg, #0284C7 0%, #2563EB 100%) !important;
+            border: 1px solid #0284C7 !important;
+            box-shadow: 0 6px 16px rgba(2, 132, 199, 0.28) !important;
+        }
+
+        /* Light chart & content cards + headings */
+        div[class*="st-key-card_"],
+        [data-testid="stVerticalBlockBorderWrapper"] {
+            background: rgba(255, 255, 255, 0.94) !important;
+            border: 1px solid rgba(14, 165, 233, 0.22) !important;
+            box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06), inset 0 1px 0 #FFFFFF !important;
+        }
+        div[class*="st-key-card_"]::before {
+            background: linear-gradient(90deg, #0284C7, #0D9488, transparent 88%) !important;
+        }
+        div[class*="st-key-card_"]:hover,
+        [data-testid="stVerticalBlockBorderWrapper"]:hover {
+            border-color: rgba(14, 165, 233, 0.44) !important;
+            box-shadow: 0 14px 34px rgba(15, 23, 42, 0.09) !important;
+        }
+        .ms-panel-tag {
+            background: #EFF6FF !important;
+            border: 1px solid #BAE6FD !important;
+            color: #0369A1 !important;
+            box-shadow: none !important;
+        }
+        [data-testid="stTabs"] h2 {
+            border-left: 3px solid #0284C7 !important;
+            background: linear-gradient(95deg, #0F172A 18%, #0369A1 92%) !important;
+            -webkit-background-clip: text !important;
+            -webkit-text-fill-color: transparent !important;
+        }
+        [data-testid="stTabs"] h3 {
+            color: #0F172A !important;
+        }
+        [data-testid="stTabs"] a {
+            color: #0284C7 !important;
+            text-decoration-color: rgba(2, 132, 199, 0.45) !important;
+        }
+        [data-testid="stTabs"] a:hover {
+            color: #0369A1 !important;
+        }
+
+        /* Light sliders, checkboxes & radio switchers */
+        [data-testid="stSidebar"] [data-testid="stSlider"] {
+            background: #FFFFFF !important;
+            border: 1px solid #CBD5E1 !important;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04) !important;
+        }
+        [data-testid="stSidebar"] [data-testid="stSlider"]:hover,
+        [data-testid="stSidebar"] [data-testid="stSlider"]:has([data-dragging="true"]) {
+            border-color: #38BDF8 !important;
+            box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.12) !important;
+        }
+        [data-testid="stSlider"] [data-testid="stWidgetLabel"] p {
+            color: #1E293B !important;
+        }
+        [data-testid="stSlider"]:hover [data-testid="stWidgetLabel"] p,
+        [data-testid="stSlider"]:focus-within [data-testid="stWidgetLabel"] p {
+            color: #0284C7 !important;
+        }
+        [data-testid="stSlider"] [role="group"] > div[data-orientation="horizontal"] > div:first-child {
+            box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.18) !important;
+        }
+        [data-testid="stSlider"]:hover [role="group"] > div[data-orientation="horizontal"] > div:first-child {
+            box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.16), 0 0 8px rgba(2, 132, 199, 0.25) !important;
+        }
+        [data-testid="stSlider"] [role="group"] > div[data-orientation="horizontal"] > div[data-rac] {
+            background: radial-gradient(circle at 36% 32%, #FFFFFF 0%, #38BDF8 45%, #0284C7 100%) !important;
+            border: 2px solid #FFFFFF !important;
+            box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.22), 0 3px 8px rgba(15, 23, 42, 0.22) !important;
+        }
+        [data-testid="stSlider"] [role="group"] > div[data-orientation="horizontal"] > div[data-rac]:hover {
+            box-shadow: 0 0 0 5px rgba(14, 165, 233, 0.22), 0 4px 12px rgba(2, 132, 199, 0.32) !important;
+        }
+        [data-testid="stSlider"] [role="group"] > div[data-orientation="horizontal"] > div[data-rac]:active,
+        [data-testid="stSlider"] [role="group"] > div[data-orientation="horizontal"] > div[data-rac]:focus-within,
+        [data-testid="stSlider"] [role="group"] > div[data-orientation="horizontal"] > div[data-rac][data-dragging="true"] {
+            background: radial-gradient(circle at 36% 32%, #FFFFFF 0%, #2DD4BF 45%, #0284C7 100%) !important;
+            box-shadow: 0 0 0 7px rgba(13, 148, 136, 0.22), 0 5px 14px rgba(13, 148, 136, 0.35) !important;
+        }
+        [data-testid="stSliderThumbValue"] {
+            background: #FFFFFF !important;
+            border: 1px solid #38BDF8 !important;
+            box-shadow: 0 4px 10px rgba(15, 23, 42, 0.10) !important;
+        }
+        [data-testid="stSliderThumbValue"] p {
+            color: #0369A1 !important;
+        }
+        [data-testid="stSlider"] [role="group"] > div[data-orientation="horizontal"] > div[data-rac]:active [data-testid="stSliderThumbValue"],
+        [data-testid="stSlider"] [role="group"] > div[data-orientation="horizontal"] > div[data-rac]:focus-within [data-testid="stSliderThumbValue"],
+        [data-testid="stSlider"] [role="group"] > div[data-orientation="horizontal"] > div[data-rac][data-dragging="true"] [data-testid="stSliderThumbValue"] {
+            background: linear-gradient(135deg, #0284C7 0%, #0D9488 100%) !important;
+            border-color: #FFFFFF !important;
+        }
+        [data-testid="stSlider"] [role="group"] > div[data-orientation="horizontal"] > div[data-rac]:active [data-testid="stSliderThumbValue"] p,
+        [data-testid="stSlider"] [role="group"] > div[data-orientation="horizontal"] > div[data-rac]:focus-within [data-testid="stSliderThumbValue"] p,
+        [data-testid="stSlider"] [role="group"] > div[data-orientation="horizontal"] > div[data-rac][data-dragging="true"] [data-testid="stSliderThumbValue"] p {
+            color: #FFFFFF !important;
+        }
+        [data-testid="stSliderTickBar"] p {
+            color: #64748B !important;
+        }
+        [data-testid="stSlider"]:hover [data-testid="stSliderTickBar"] p {
+            color: #0284C7 !important;
+        }
+
+        [data-testid="stCheckbox"] label {
+            background: #F8FAFC !important;
+            border: 1px solid #CBD5E1 !important;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04) !important;
+        }
+        [data-testid="stCheckbox"] label:hover {
+            background: #F0F9FF !important;
+            border-color: #38BDF8 !important;
+            box-shadow: 0 4px 12px rgba(2, 132, 199, 0.10) !important;
+        }
+        [data-testid="stCheckbox"] label[data-selected="true"],
+        [data-testid="stCheckbox"] label:has(input:checked) {
+            background: linear-gradient(135deg, #EFF6FF, #E0F2FE) !important;
+            border: 1px solid #0284C7 !important;
+            box-shadow: 0 4px 12px rgba(2, 132, 199, 0.12), inset 0 -2px 0 #0284C7 !important;
+        }
+        [data-testid="stCheckbox"] [data-testid="stWidgetLabel"] p {
+            color: #1E293B !important;
+        }
+        [data-testid="stCheckbox"] label[data-selected="true"] [data-testid="stWidgetLabel"] p,
+        [data-testid="stCheckbox"] label:has(input:checked) [data-testid="stWidgetLabel"] p {
+            color: #0369A1 !important;
+        }
+        [data-testid="stCheckbox"]:not(:has(input[role="switch"])) label > div:first-of-type {
+            border-color: #94A3B8 !important;
+            background-color: #FFFFFF !important;
+        }
+        [data-testid="stCheckbox"]:not(:has(input[role="switch"])) label[data-selected="true"] > div:first-of-type,
+        [data-testid="stCheckbox"]:not(:has(input[role="switch"])) label:has(input:checked) > div:first-of-type {
+            border-color: #0284C7 !important;
+            background-color: #0284C7 !important;
+            box-shadow: 0 0 8px rgba(2, 132, 199, 0.30) !important;
+        }
+        [data-testid="stCheckbox"]:not(:has(input[role="switch"])) label:has(input:checked) > div:first-of-type svg {
+            color: #FFFFFF !important;
+            fill: #FFFFFF !important;
+        }
+
+        [data-testid="stRadioGroup"] {
+            background: #F1F5F9 !important;
+            border: 1px solid #CBD5E1 !important;
+            box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.04) !important;
+        }
+        [data-testid="stRadioOption"] {
+            color: #475569 !important;
+        }
+        [data-testid="stRadioOption"]:hover {
+            background: #FFFFFF !important;
+            border-color: #BAE6FD !important;
+            color: #0369A1 !important;
+        }
+        [data-testid="stRadioOption"][data-selected="true"],
+        [data-testid="stRadioOption"]:has(input:checked) {
+            background: #FFFFFF !important;
+            border: 1px solid #38BDF8 !important;
+            color: #0369A1 !important;
+            box-shadow: 0 2px 8px rgba(2, 132, 199, 0.14), inset 0 -2px 0 #0284C7 !important;
+        }
+        [data-testid="stRadioOption"]:not(:has(input:checked)) > div:first-of-type > div:first-of-type {
+            background-color: #FFFFFF !important;
+            border: 1.5px solid #94A3B8 !important;
+        }
+        [data-testid="stRadioOption"]:not(:has(input:checked)) > div:first-of-type > div:first-of-type > div {
+            background-color: #FFFFFF !important;
+        }
+        [data-testid="stRadioOption"]:has(input:checked) > div:first-of-type > div:first-of-type {
+            background-color: #0284C7 !important;
+            border-color: #0284C7 !important;
+        }
+        [data-testid="stRadioOption"]:has(input:checked) > div:first-of-type > div:first-of-type > div {
+            background-color: #FFFFFF !important;
+        }
+
+        /* Light expanders, tooltips, tables, dataframes & alerts */
+        [data-testid="stExpander"] {
+            background: #F8FAFC !important;
+            border: 1px solid #CBD5E1 !important;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04) !important;
+        }
+        [data-testid="stExpander"]:hover {
+            border-color: #38BDF8 !important;
+            box-shadow: 0 4px 12px rgba(2, 132, 199, 0.10) !important;
+        }
+        [data-testid="stExpander"] summary,
+        [data-testid="stExpander"] summary p {
+            color: #0F172A !important;
+        }
+        [data-testid="stExpander"] summary:hover {
+            background: #EFF6FF !important;
+        }
+        [data-testid="stExpander"] details[open] > summary {
+            background: #E0F2FE !important;
+            border-bottom: 1px solid #BAE6FD !important;
+        }
+        [data-testid="stExpander"] summary [data-testid="stIconMaterial"] {
+            color: #0284C7 !important;
+        }
+        [data-testid="stTooltipIcon"] button {
+            color: #0284C7 !important;
+        }
+        [data-testid="stTooltipIcon"] button:hover {
+            color: #0369A1 !important;
+            filter: none !important;
+        }
+        [data-testid="stTable"] {
+            border: 1px solid #CBD5E1 !important;
+            background: #FFFFFF !important;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05) !important;
+        }
+        [data-testid="stTable"] th {
+            background: linear-gradient(180deg, #EFF6FF, #E0F2FE) !important;
+            color: #0369A1 !important;
+            border-bottom: 1px solid #BAE6FD !important;
+        }
+        [data-testid="stTable"] td {
+            color: #1E293B !important;
+            border-bottom: 1px solid #E2E8F0 !important;
+        }
+        [data-testid="stTable"] tbody tr:nth-child(even) {
+            background: #F8FAFC !important;
+        }
+        [data-testid="stTable"] tbody tr:hover {
+            background: #F0F9FF !important;
+        }
+        [data-testid="stDataFrame"] {
+            border: 1px solid #CBD5E1 !important;
+            background: #FFFFFF !important;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05) !important;
+        }
+        [data-testid="stDataFrame"] [data-testid="stDataFrameResizable"] canvas {
+            filter: invert(0.955) hue-rotate(180deg) contrast(0.96) !important;
+        }
+        [data-testid="stDataFrame"] [data-testid="stElementToolbar"] {
+            background: rgba(255, 255, 255, 0.94) !important;
+            border: 1px solid #CBD5E1 !important;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.10) !important;
+        }
+        [data-testid="stDataFrame"] [data-testid="stElementToolbar"] button {
+            color: #334155 !important;
+        }
+        [data-testid="stDataFrame"] [data-testid="stElementToolbar"] button:hover {
+            background: #EFF6FF !important;
+            color: #0284C7 !important;
+        }
+        [data-testid="stAlert"] {
+            background: linear-gradient(135deg, #EFF6FF, #F8FAFC) !important;
+            border: 1px solid #93C5FD !important;
+            color: #0F172A !important;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06) !important;
+        }
+        [data-testid="stAlert"] p,
+        [data-testid="stAlert"] svg {
+            color: #1E3A8A !important;
+        }
+        [data-testid="stAlert"]:has([data-testid="stAlertContentWarning"]) {
+            background: #FFFBEB !important;
+            border-color: #FCD34D !important;
+        }
+        [data-testid="stAlert"]:has([data-testid="stAlertContentWarning"]) p,
+        [data-testid="stAlert"]:has([data-testid="stAlertContentWarning"]) svg {
+            color: #92400E !important;
+        }
+        [data-testid="stAlert"]:has([data-testid="stAlertContentError"]) {
+            background: #FEF2F2 !important;
+            border-color: #FCA5A5 !important;
+        }
+        [data-testid="stAlert"]:has([data-testid="stAlertContentError"]) p,
+        [data-testid="stAlert"]:has([data-testid="stAlertContentError"]) svg {
+            color: #991B1B !important;
+        }
+        [data-testid="stToast"] {
+            background: #FFFFFF !important;
+            border: 1px solid #BAE6FD !important;
+            color: #0F172A !important;
+            box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14) !important;
+        }
+        [data-testid="stPlotlyChart"] .modebar {
+            background: transparent !important;
+            border: none !important;
+            box-shadow: none !important;
+        }
+        [data-testid="stPlotlyChart"] .modebar-group {
+            background-color: transparent !important;
+            border: none !important;
+            box-shadow: none !important;
+        }
+        [data-testid="stPlotlyChart"]:hover .modebar-group {
+            background-color: rgba(255, 255, 255, 0.92) !important;
+            border: 1px solid #CBD5E1 !important;
+            border-radius: 8px !important;
+            padding: 2px 4px !important;
+            box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08) !important;
+        }
+        [data-testid="stPlotlyChart"] .modebar-btn path {
+            fill: #0284C7 !important;
+            opacity: 0.78;
+        }
+        [data-testid="stPlotlyChart"] .modebar-btn:hover path {
+            fill: #0369A1 !important;
+            opacity: 1;
+        }
+        [data-testid="stSidebarContent"]::-webkit-scrollbar-thumb,
+        [data-testid="stMain"]::-webkit-scrollbar-thumb {
+            background: rgba(2, 132, 199, 0.28);
+        }
+        [data-testid="stSidebarContent"]::-webkit-scrollbar-thumb:hover,
+        [data-testid="stMain"]::-webkit-scrollbar-thumb:hover {
+            background: rgba(2, 132, 199, 0.50);
+        }
+            """
     else:
-        dark_login = bool(st.session_state.get("login_dark_mode", True))
+        dark_login = is_dark_mode()
         if dark_login:
             bg_override_css = _fixed_bg_css(
                 LOGIN_BG_FILE,
@@ -982,8 +1806,8 @@ def inject_theme_css(authenticated: bool) -> None:
             light_bg = LOGIN_BG_LIGHT_FILE if LOGIN_BG_LIGHT_FILE.is_file() else LOGIN_BG_FILE
             bg_override_css = _fixed_bg_css(
                 light_bg,
-                app_bg_color="#EDF5FF",
-                bg_filter="brightness(1.01) contrast(1.03)",
+                app_bg_color="#D9EEFF",
+                bg_filter="brightness(1.0) saturate(1.03)",
                 opacity="1",
             )
         light_card_overrides = ""
@@ -991,37 +1815,53 @@ def inject_theme_css(authenticated: bool) -> None:
             light_card_overrides = """
         .st-key-login_card,
         [data-testid="stVerticalBlockBorderWrapper"]:has(.ms-login-anchor) {
-            background: rgba(255, 255, 255, 0.94) !important;
-            border: 1px solid rgba(14, 165, 233, 0.28) !important;
+            background:
+                radial-gradient(320px 160px at 50% 0%, rgba(186, 230, 253, 0.36), transparent 72%),
+                radial-gradient(300px 120px at 50% 100%, rgba(186, 230, 253, 0.26), transparent 72%),
+                linear-gradient(172deg, rgba(255, 255, 255, 0.78) 0%, rgba(240, 248, 255, 0.70) 55%, rgba(232, 244, 255, 0.76) 100%) !important;
+            border: 1.5px solid rgba(255, 255, 255, 0.90) !important;
             box-shadow:
-                0 24px 60px rgba(15, 23, 42, 0.11),
-                0 6px 20px rgba(2, 132, 199, 0.08),
-                inset 0 1px 0 rgba(255, 255, 255, 1) !important;
+                0 0 0 1px rgba(125, 211, 252, 0.48),
+                0 24px 68px rgba(14, 74, 138, 0.20),
+                0 8px 28px rgba(14, 165, 233, 0.14),
+                inset 0 1.5px 0 rgba(255, 255, 255, 0.98),
+                inset 0 -1.5px 0 rgba(186, 230, 253, 0.72) !important;
+            backdrop-filter: blur(20px) saturate(1.22) !important;
+            -webkit-backdrop-filter: blur(20px) saturate(1.22) !important;
         }
         .st-key-login_card::before {
-            height: 2px !important;
-            background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.55), transparent) !important;
-            box-shadow: none !important;
+            height: 2.5px !important;
+            left: 14% !important;
+            right: 14% !important;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.96), #7DD3FC, rgba(255, 255, 255, 0.96), transparent) !important;
+            box-shadow: 0 0 14px rgba(56, 189, 248, 0.55) !important;
         }
         .st-key-login_card::after {
-            display: none !important;
+            display: block !important;
+            height: 2px !important;
+            left: 18% !important;
+            right: 18% !important;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.92), #38BDF8, rgba(255, 255, 255, 0.92), transparent) !important;
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.45) !important;
         }
         .ms-login-medallion {
-            background: linear-gradient(145deg, #38BDF8 0%, #0284C7 100%) !important;
-            border: 3px solid #FFFFFF !important;
+            background: radial-gradient(circle at 38% 30%, #38BDF8 0%, #0EA5E9 48%, #0284C7 100%) !important;
+            border: 2.5px solid rgba(255, 255, 255, 0.96) !important;
             box-shadow:
-                0 10px 26px rgba(2, 132, 199, 0.34),
-                0 0 0 1px rgba(14, 165, 233, 0.22) !important;
+                0 0 0 5px rgba(255, 255, 255, 0.46),
+                0 0 0 10px rgba(56, 189, 248, 0.16),
+                0 12px 30px rgba(2, 132, 199, 0.42),
+                inset 0 1px 4px rgba(255, 255, 255, 0.55) !important;
         }
         .ms-login-medallion svg {
-            filter: drop-shadow(0 1px 4px rgba(3, 105, 161, 0.25)) !important;
+            filter: drop-shadow(0 1px 5px rgba(3, 105, 161, 0.28)) !important;
         }
         .ms-login-medallion path:nth-of-type(1) {
-            fill: rgba(255, 255, 255, 0.22) !important;
+            fill: rgba(255, 255, 255, 0.20) !important;
             stroke: #FFFFFF !important;
         }
         .ms-login-medallion path:nth-of-type(2) {
-            stroke: rgba(255, 255, 255, 0.70) !important;
+            stroke: rgba(255, 255, 255, 0.72) !important;
         }
         .ms-login-medallion path:nth-of-type(3) {
             stroke: #FFFFFF !important;
@@ -1037,9 +1877,19 @@ def inject_theme_css(authenticated: bool) -> None:
             color: #0F172A !important;
             text-shadow: none !important;
         }
+        .st-key-login_card [data-testid="stTextInput"] input {
+            caret-color: #0284C7 !important;
+        }
+        .st-key-login_card [data-testid="stTextInput"] input:-webkit-autofill {
+            -webkit-text-fill-color: #0F172A !important;
+            box-shadow: 0 0 0 100px #F4F8FD inset !important;
+        }
         .ms-portal-accent {
-            color: #0284C7 !important;
+            background: linear-gradient(95deg, #0EA5E9 0%, #0284C7 55%, #2563EB 100%) !important;
+            -webkit-background-clip: text !important;
+            -webkit-text-fill-color: transparent !important;
             text-shadow: none !important;
+            filter: drop-shadow(0 2px 10px rgba(14, 165, 233, 0.22));
         }
         .ms-login-sub,
         .ms-login-divider,
@@ -1049,55 +1899,76 @@ def inject_theme_css(authenticated: bool) -> None:
             text-shadow: none !important;
         }
         .ms-login-foot {
-            color: #475569 !important;
+            color: #0F172A !important;
             font-weight: 500 !important;
-            text-shadow: 0 1px 6px rgba(255, 255, 255, 0.85) !important;
+            text-shadow: 0 1px 10px rgba(255, 255, 255, 0.96), 0 0 18px rgba(255, 255, 255, 0.85) !important;
+        }
+        .ms-login-divider {
+            color: #334155 !important;
         }
         .ms-login-divider::before,
         .ms-login-divider::after {
-            background: rgba(148, 163, 184, 0.35) !important;
+            background: rgba(100, 116, 139, 0.28) !important;
         }
         .ms-login-badge {
-            background: #EFF6FF !important;
-            border-color: #BAE6FD !important;
-            color: #0369A1 !important;
-            box-shadow: none !important;
+            background: rgba(224, 242, 254, 0.72) !important;
+            border: 1px solid rgba(125, 211, 252, 0.72) !important;
+            color: #0F172A !important;
+            box-shadow: 0 3px 12px rgba(14, 165, 233, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.92) !important;
+            backdrop-filter: blur(8px) !important;
         }
         .ms-login-badge svg circle {
-            fill: rgba(2, 132, 199, 0.14) !important;
+            fill: rgba(14, 165, 233, 0.20) !important;
             stroke: #0284C7 !important;
         }
         .ms-login-badge svg path {
             stroke: #0284C7 !important;
         }
         .st-key-login_dark_pill {
-            background: rgba(255, 255, 255, 0.90) !important;
-            border: 1px solid rgba(148, 163, 184, 0.38) !important;
-            box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+            background: rgba(255, 255, 255, 0.80) !important;
+            border: 1px solid rgba(255, 255, 255, 0.94) !important;
+            box-shadow: 0 8px 24px rgba(14, 100, 175, 0.14), 0 1px 3px rgba(15, 23, 42, 0.06), inset 0 1px 0 #FFFFFF !important;
+            backdrop-filter: blur(14px) !important;
+            -webkit-backdrop-filter: blur(14px) !important;
+        }
+        .st-key-login_dark_pill:hover {
+            background: rgba(255, 255, 255, 0.92) !important;
+            border-color: rgba(125, 211, 252, 0.85) !important;
+            box-shadow: 0 10px 26px rgba(2, 132, 199, 0.18) !important;
         }
         .st-key-login_dark_pill [data-testid="stCheckbox"] label::after {
-            background: #0284C7 !important;
+            background: #0F172A !important;
         }
         .st-key-login_dark_pill [data-testid="stCheckbox"] label > div:first-of-type {
-            background-color: #CBD5E1 !important;
-            border: 1px solid #94A3B8 !important;
+            background-color: #DCE7F5 !important;
+            border: 1px solid #B6CBE3 !important;
         }
         .st-key-login_card [data-testid="stTextInput"] [data-testid="stTextInputRootElement"],
         .st-key-login_card [data-testid="stTextInput"] [data-baseweb="input"] {
-            background: #F4F7FB !important;
-            border: 1.5px solid #D6E1EE !important;
+            background: rgba(244, 248, 253, 0.78) !important;
+            border: 1px solid rgba(148, 163, 184, 0.36) !important;
+            border-radius: 12px !important;
+            box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 0 rgba(255, 255, 255, 0.75) !important;
             color: #0F172A !important;
         }
         .st-key-login_card [data-testid="stTextInput"] [data-testid="stTextInputRootElement"]:focus-within,
         .st-key-login_card [data-testid="stTextInput"] [data-baseweb="input"]:focus-within {
-            background: #FFFFFF !important;
+            background: rgba(255, 255, 255, 0.96) !important;
             border-color: #0EA5E9 !important;
-            box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.16) !important;
+            box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.18), 0 4px 14px rgba(14, 165, 233, 0.12) !important;
         }
         .st-key-login_card [data-testid="stTextInput"] input::placeholder,
         .st-key-login_card [data-testid="stTextInput"] svg,
         .st-key-login_card [data-testid="stTextInput"] span[data-testid="stIconMaterial"] {
             color: #64748B !important;
+        }
+        .st-key-login_card [data-testid="stTextInput"] button {
+            background: transparent !important;
+            color: #64748B !important;
+        }
+        .st-key-login_card [data-testid="stTextInput"] button:hover {
+            background: rgba(14, 165, 233, 0.10) !important;
+            color: #0284C7 !important;
         }
         .st-key-login_card [data-testid="stTextInput"] [data-testid="stTextInputRootElement"]:focus-within svg,
         .st-key-login_card [data-testid="stTextInput"] [data-testid="stTextInputRootElement"]:focus-within span[data-testid="stIconMaterial"] {
@@ -1105,20 +1976,21 @@ def inject_theme_css(authenticated: bool) -> None:
         }
         .st-key-login_card .st-key-login_submit_btn button,
         .st-key-login_card .st-key-login_submit_btn button[kind="primary"] {
-            background: linear-gradient(95deg, #0EA5E9 0%, #2563EB 100%) !important;
-            border: 1px solid rgba(2, 132, 199, 0.40) !important;
-            box-shadow: 0 8px 22px rgba(2, 132, 199, 0.28) !important;
+            background: linear-gradient(95deg, #19C8FF 0%, #0EA5E9 48%, #027DF2 100%) !important;
+            border: 1px solid rgba(125, 211, 252, 0.78) !important;
+            box-shadow: 0 8px 24px rgba(14, 165, 233, 0.42), 0 2px 8px rgba(2, 132, 199, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.48) !important;
         }
         .st-key-login_card .st-key-login_submit_btn button:hover,
         .st-key-login_card .st-key-login_submit_btn button[kind="primary"]:hover {
-            box-shadow: 0 10px 26px rgba(2, 132, 199, 0.38) !important;
+            box-shadow: 0 11px 28px rgba(14, 165, 233, 0.52), 0 4px 12px rgba(2, 132, 199, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.56) !important;
         }
         .st-key-login_card .st-key-guest_access_btn button,
         .st-key-login_card .st-key-guest_access_btn button[kind="secondary"] {
-            background: #FFFFFF !important;
-            border: 1.5px solid #CBD5E1 !important;
+            background: rgba(255, 255, 255, 0.76) !important;
+            border: 1px solid rgba(148, 163, 184, 0.42) !important;
             color: #0F172A !important;
-            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05) !important;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.92) !important;
+            backdrop-filter: blur(8px) !important;
         }
         .st-key-login_card .st-key-guest_access_btn button p {
             color: #0F172A !important;
@@ -1128,18 +2000,26 @@ def inject_theme_css(authenticated: bool) -> None:
         }
         .st-key-login_card .st-key-guest_access_btn button:hover,
         .st-key-login_card .st-key-guest_access_btn button[kind="secondary"]:hover {
-            background: #F0F9FF !important;
+            background: rgba(240, 249, 255, 0.92) !important;
             border-color: #38BDF8 !important;
             color: #0369A1 !important;
-            box-shadow: 0 4px 12px rgba(14, 165, 233, 0.14) !important;
+            box-shadow: 0 4px 14px rgba(14, 165, 233, 0.16) !important;
+        }
+        .st-key-login_card .st-key-guest_access_btn button:hover p {
+            color: #0369A1 !important;
         }
         .st-key-login_card [data-testid="stCheckbox"] label > div:first-of-type {
-            border-color: #94A3B8 !important;
-            background-color: #FFFFFF !important;
+            border-color: #64748B !important;
+            background-color: rgba(255, 255, 255, 0.90) !important;
         }
         .st-key-login_card [data-testid="stCheckbox"]:has(input:checked) label > div:first-of-type {
             border-color: #0284C7 !important;
             background-color: #0284C7 !important;
+            color: #FFFFFF !important;
+        }
+        .st-key-login_card [data-testid="stCheckbox"]:has(input:checked) label > div:first-of-type svg {
+            color: #FFFFFF !important;
+            fill: #FFFFFF !important;
         }
         .st-key-forgot_pwd_btn button,
         .ms-demo-head-title {
@@ -1149,23 +2029,85 @@ def inject_theme_css(authenticated: bool) -> None:
             color: #0369A1 !important;
         }
         .ms-demo-box {
-            background: linear-gradient(180deg, #F4F8FD 0%, #EAF2FB 100%) !important;
-            border: 1px solid #C8DCF4 !important;
+            background: linear-gradient(180deg, rgba(232, 243, 255, 0.76) 0%, rgba(220, 237, 254, 0.68) 100%) !important;
+            border: 1px solid rgba(125, 211, 252, 0.65) !important;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.88), 0 4px 16px rgba(14, 165, 233, 0.08) !important;
+            backdrop-filter: blur(8px) !important;
+        }
+        .ms-demo-head svg circle {
+            fill: rgba(14, 165, 233, 0.16) !important;
+            stroke: #0284C7 !important;
+        }
+        .ms-demo-head svg path {
+            stroke: #0284C7 !important;
         }
         .ms-demo-creds {
-            border-right-color: #CBDDF2 !important;
+            border-right-color: rgba(148, 163, 184, 0.34) !important;
+        }
+        .ms-demo-label svg circle,
+        .ms-demo-label svg path {
+            stroke: #475569 !important;
+        }
+        .ms-demo-right svg path {
+            fill: rgba(14, 165, 233, 0.24) !important;
+            stroke: #0284C7 !important;
         }
         .ms-demo-code {
-            background: #FFFFFF !important;
+            background: linear-gradient(135deg, #38BDF8 0%, #0EA5E9 52%, #2563EB 100%) !important;
+            border: 1px solid rgba(125, 211, 252, 0.68) !important;
+            color: #FFFFFF !important;
+            box-shadow: 0 3px 10px rgba(14, 165, 233, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
+        }
+        .st-key-login_card [data-testid="stAlert"] {
+            background: rgba(254, 242, 242, 0.92) !important;
+            border: 1px solid #FCA5A5 !important;
+            border-radius: 11px !important;
+        }
+        .st-key-login_card [data-testid="stAlert"] p,
+        .st-key-login_card [data-testid="stAlert"] svg {
+            color: #991B1B !important;
+        }
+        [data-testid="stToast"] {
+            background: rgba(255, 255, 255, 0.94) !important;
             border: 1px solid #BAE6FD !important;
-            color: #0369A1 !important;
-            box-shadow: 0 1px 2px rgba(2, 132, 199, 0.06) !important;
+            color: #0F172A !important;
+            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.14) !important;
+            backdrop-filter: blur(12px) !important;
+        }
+        [data-testid="stToast"] p,
+        [data-testid="stToast"] span,
+        [data-testid="stToast"] button {
+            color: #0F172A !important;
+        }
+        [data-testid="stToast"] [data-testid="stToastDynamicIcon"] {
+            color: #0284C7 !important;
         }
         .ms-login-corner-brand {
+            top: 18px !important;
+            left: 24px !important;
             background: transparent !important;
             border: none !important;
             padding: 0 !important;
             box-shadow: none !important;
+        }
+        .ms-login-corner-icon {
+            filter: drop-shadow(0 4px 12px rgba(14, 165, 233, 0.42)) !important;
+        }
+        .ms-login-corner-sep {
+            width: 1px;
+            height: 30px;
+            background: rgba(15, 23, 42, 0.18);
+            margin: 0 2px;
+        }
+        .ms-login-corner-title {
+            font-size: 1.06rem !important;
+            letter-spacing: -0.015em !important;
+            text-shadow: 0 1px 8px rgba(255, 255, 255, 0.72) !important;
+        }
+        .ms-login-corner-sub {
+            color: #334155 !important;
+            font-weight: 500 !important;
+            text-shadow: 0 1px 6px rgba(255, 255, 255, 0.72) !important;
         }
         .ms-login-corner-img {
             filter: drop-shadow(0 2px 6px rgba(14, 165, 233, 0.14)) !important;
@@ -2099,7 +3041,7 @@ def inject_theme_css(authenticated: bool) -> None:
         height: 40px;
         filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.85));
     }}
-    .ms-login-header Log scale
+    .ms-login-header {{
         width: 100% !important;
         text-align: center !important;
         margin-bottom: 0.24rem;
@@ -2466,28 +3408,57 @@ def render_login_page() -> None:
     if "login_username" not in st.session_state and st.session_state.get("remember_me"):
         st.session_state["login_username"] = st.session_state.get("remembered_user", "")
 
-    dark_login = bool(st.session_state.get("login_dark_mode", True))
-    logo_file = LOGIN_CORNER_LOGO_FILE if (dark_login or not LOGIN_CORNER_LOGO_LIGHT_FILE.is_file()) else LOGIN_CORNER_LOGO_LIGHT_FILE
-    corner_mtime = logo_file.stat().st_mtime_ns if logo_file.is_file() else 0
-    corner_b64 = load_asset_b64(str(logo_file), corner_mtime)
-    if corner_b64:
-        corner_markup = (
-            '<div class="ms-login-corner-brand">'
-            f'<img class="ms-login-corner-img" src="data:image/png;base64,{corner_b64}" '
-            'alt="Hospital Analytics — Powered by AI">'
-            '</div>'
-        )
+    dark_login = is_dark_mode()
+    if st.session_state.get("login_dark_mode") != dark_login:
+        st.session_state["login_dark_mode"] = dark_login
+    if dark_login:
+        corner_mtime = LOGIN_CORNER_LOGO_FILE.stat().st_mtime_ns if LOGIN_CORNER_LOGO_FILE.is_file() else 0
+        corner_b64 = load_asset_b64(str(LOGIN_CORNER_LOGO_FILE), corner_mtime)
+        if corner_b64:
+            corner_markup = (
+                '<div class="ms-login-corner-brand">'
+                f'<img class="ms-login-corner-img" src="data:image/png;base64,{corner_b64}" '
+                'alt="Hospital Analytics — Powered by AI">'
+                '</div>'
+            )
+        else:
+            corner_svg = _medical_cross_svg(40, "msCrossCorner", dark=True)
+            corner_markup = (
+                f'<div class="ms-login-corner-brand">'
+                f'<div class="ms-login-corner-icon">{corner_svg}</div>'
+                f'<div><div class="ms-login-corner-title">Hospital Analytics</div>'
+                f'<div class="ms-login-corner-sub">Powered by AI</div></div></div>'
+            )
     else:
+        corner_svg = (
+            '<svg width="42" height="42" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'
+            '<defs><linearGradient id="msCornerLight" x1="6" y1="6" x2="42" y2="42" gradientUnits="userSpaceOnUse">'
+            '<stop offset="0%" stop-color="#38BDF8"/><stop offset="52%" stop-color="#0EA5E9"/>'
+            '<stop offset="100%" stop-color="#0284C7"/></linearGradient></defs>'
+            '<path d="M18 6H30V18H42V30H30V42H18V30H6V18H18V6Z" '
+            'fill="url(#msCornerLight)" fill-opacity="0.88" stroke="#FFFFFF" stroke-width="1.8" stroke-linejoin="round"/>'
+            '<path d="M20.2 9.5H27.8V20.2H38.5V27.8H27.8V38.5H20.2V27.8H9.5V20.2H20.2V9.5Z" '
+            'stroke="rgba(224,242,254,0.75)" stroke-width="1.1" stroke-linejoin="round"/>'
+            '<path d="M10 24.5H16.2L19.4 17L23.5 31.2L27.1 20L29.6 24.5H38" '
+            'stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>'
+            '</svg>'
+        )
         corner_markup = (
             f'<div class="ms-login-corner-brand">'
-            f'<div class="ms-login-corner-icon">{LOGIN_CORNER_LOGO_SVG}</div>'
+            f'<div class="ms-login-corner-icon">{corner_svg}</div>'
+            f'<div class="ms-login-corner-sep"></div>'
             f'<div><div class="ms-login-corner-title">Hospital Analytics</div>'
             f'<div class="ms-login-corner-sub">Powered by AI</div></div></div>'
         )
     render_raw_html(corner_markup)
 
     with st.container(key="login_dark_pill"):
-        st.toggle("Dark Mode", key="login_dark_mode")
+        st.toggle(
+            "Dark Mode",
+            key="login_dark_mode",
+            on_change=_sync_dark_mode,
+            args=("login_dark_mode",),
+        )
 
     with st.container(border=True, key="login_card"):
         render_raw_html(
@@ -2839,7 +3810,8 @@ def render_panel_header(tag: str, title: str, caption: str) -> None:
     """Render a uniform card header with a monospace tag, title, and caption."""
     tag_low = tag.lower()
     icon_key = next((k for k in PANEL_TAG_ICONS if k in tag_low), "bar")
-    tag_icon = _hud_svg(PANEL_TAG_ICONS[icon_key], size=12, color="#38BDF8")
+    tag_color = "#38BDF8" if is_dark_mode() else "#0284C7"
+    tag_icon = _hud_svg(PANEL_TAG_ICONS[icon_key], size=12, color=tag_color)
     render_raw_html(f'<div class="ms-panel-tag">{tag_icon}<span>{html.escape(tag)}</span></div>')
     st.subheader(title)
     st.caption(caption)
@@ -2860,34 +3832,54 @@ def mean_pivot(data, index, columns, min_n=MIN_CELL):
 
 
 def tidy(fig, height=430, title=None):
-    """Apply the cohesive dark-tech Plotly layout to every chart."""
+    """Apply the cohesive Plotly layout for either dark or light mode."""
+    dark = is_dark_mode()
+    if dark:
+        title_color, plot_bg, font_color = "#F8FAFC", "rgba(4, 13, 34, 0.56)", "#E2E8F0"
+        hover_bg, hover_border, hover_font = "rgba(6, 19, 48, 0.96)", "#38BDF8", "#F8FAFC"
+        legend_color, tick_color, axis_title_color = "#CBD5E1", "#CBD5E1", "#94A3B8"
+        grid_color, zero_color, line_color = (
+            "rgba(56, 189, 248, 0.09)",
+            "rgba(56, 189, 248, 0.16)",
+            "rgba(56, 189, 248, 0.18)",
+        )
+    else:
+        title_color, plot_bg, font_color = "#0F172A", "rgba(241, 246, 253, 0.72)", "#0F172A"
+        hover_bg, hover_border, hover_font = "rgba(255, 255, 255, 0.98)", "#0284C7", "#0F172A"
+        legend_color, tick_color, axis_title_color = "#334155", "#334155", "#475569"
+        grid_color, zero_color, line_color = (
+            "rgba(15, 23, 42, 0.08)",
+            "rgba(15, 23, 42, 0.14)",
+            "rgba(148, 163, 184, 0.45)",
+        )
+
     fig.update_layout(
         height=height,
         margin=dict(l=12, r=14, t=50 if title else 22, b=14),
-        title=dict(text=title, font=dict(size=15, color="#F8FAFC")) if title else None,
+        title=dict(text=title, font=dict(size=15, color=title_color)) if title else None,
         paper_bgcolor="rgba(0,0,0,0)",
-        plot_bgcolor="rgba(4, 13, 34, 0.56)",
-        font=dict(family="Inter, Segoe UI, sans-serif", color="#E2E8F0", size=12),
+        plot_bgcolor=plot_bg,
+        font=dict(family="Inter, Segoe UI, sans-serif", color=font_color, size=12),
         hoverlabel=dict(
-            bgcolor="rgba(6, 19, 48, 0.96)",
-            bordercolor="#38BDF8",
-            font=dict(family="Inter, sans-serif", color="#F8FAFC", size=12),
+            bgcolor=hover_bg,
+            bordercolor=hover_border,
+            font=dict(family="Inter, sans-serif", color=hover_font, size=12),
         ),
-        legend=dict(font=dict(color="#CBD5E1", size=11)),
+        legend=dict(font=dict(color=legend_color, size=11)),
     )
     fig.update_xaxes(
-        gridcolor="rgba(56, 189, 248, 0.09)",
-        zerolinecolor="rgba(56, 189, 248, 0.16)",
-        linecolor="rgba(56, 189, 248, 0.18)",
-        tickfont=dict(color="#CBD5E1", size=11),
-        title_font=dict(color="#94A3B8", size=12),
+        gridcolor=grid_color,
+        zerolinecolor=zero_color,
+        linecolor=line_color,
+        tickfont=dict(color=tick_color, size=11),
+        title_font=dict(color=axis_title_color, size=12),
     )
     fig.update_yaxes(
-        gridcolor="rgba(56, 189, 248, 0.09)",
-        zerolinecolor="rgba(56, 189, 248, 0.16)",
-        linecolor="rgba(56, 189, 248, 0.18)",
-        tickfont=dict(color="#CBD5E1", size=11),
-        title_font=dict(color="#94A3B8", size=12),
+        gridcolor=grid_color,
+        zerolinecolor=zero_color,
+        linecolor=line_color,
+        tickfont=dict(color=tick_color, size=11),
+        title_font=dict(color=axis_title_color, size=12),
     )
     return fig
 
@@ -2920,12 +3912,14 @@ def dx_stay_table(f, min_cases):
 
 def chart_dx_bar(g, top_n):
     """CHART 1 - Bar chart: average stay per diagnosis code."""
+    pal = theme_palette()
     top = g.nlargest(top_n, "Avg stay").sort_values("Avg stay").copy()
     top["Diagnosis"] = top["Dx Code"].astype(str) + " · " + top["Dx Description"].astype(str).map(lambda t: shorten(t, 44))
-    fig = px.bar(top, x="Avg stay", y="Diagnosis", orientation="h", color_discrete_sequence=[BLUE],
+    fig = px.bar(top, x="Avg stay", y="Diagnosis", orientation="h", color_discrete_sequence=[pal["BLUE"]],
                  custom_data=["Dx Description", "Dx Category", "Median stay", "Discharges"])
+    line_col = "rgba(186, 230, 253, 0.45)" if pal["dark"] else "rgba(255, 255, 255, 0.70)"
     fig.update_traces(
-        marker=dict(color=BLUE, opacity=0.92, line=dict(color="rgba(186, 230, 253, 0.45)", width=1)),
+        marker=dict(color=pal["BLUE"], opacity=0.92, line=dict(color=line_col, width=1)),
         hovertemplate="<b>%{customdata[0]}</b><br>Body system: %{customdata[1]}<br>"
                       "Average stay: %{x:.1f} days<br>Median stay: %{customdata[2]:.0f} days<br>"
                       "Discharges: %{customdata[3]:,}<extra></extra>",
@@ -2936,8 +3930,9 @@ def chart_dx_bar(g, top_n):
 
 def chart_charges_box(f, log_scale, show_points):
     """CHART 2 - Box plot: total charges segmented by severity."""
+    pal = theme_palette()
     fig = px.box(f, x="Severity", y="Total Charges", color="Severity", log_y=log_scale,
-                 category_orders={"Severity": SEVERITY_ORDER}, color_discrete_map=SEVERITY_COLORS,
+                 category_orders={"Severity": SEVERITY_ORDER}, color_discrete_map=pal["SEVERITY_COLORS"],
                  points="outliers" if show_points else False)
     fig.update_traces(boxmean=True, line=dict(width=1.8))  # dashed line = mean
     fig.update_layout(showlegend=False, xaxis_title="Severity of illness (APR)", yaxis_title="Total charges (US$)")
@@ -2976,16 +3971,18 @@ def county_severity_matrix(f, n_counties):
 
 def chart_heatmap(piv, label_cols):
     """CHART 3 - Heatmap: average stay duration by facility and county."""
+    pal = theme_palette()
     piv = piv.copy()
     piv.index = [shorten(i, 44) for i in piv.index]
-    fig = px.imshow(piv, aspect="auto", color_continuous_scale=HEAT_SCALE, text_auto=".1f",
+    fig = px.imshow(piv, aspect="auto", color_continuous_scale=pal["HEAT_SCALE"], text_auto=".1f",
                     labels=dict(color="Avg stay (days)", x="", y=""))
     fig.update_traces(
         xgap=2,
         ygap=2,
         hovertemplate="%{y}<br>%{x}<br>Average stay: %{z:.1f} days<extra></extra>",
     )
-    fig.update_layout(coloraxis_colorbar=dict(tickfont=dict(color="#CBD5E1"), title_font=dict(color="#CBD5E1")))
+    cb_color = "#CBD5E1" if pal["dark"] else "#334155"
+    fig.update_layout(coloraxis_colorbar=dict(tickfont=dict(color=cb_color), title_font=dict(color=cb_color)))
     fig = tidy(fig, height=max(380, 26 * len(piv) + 140))
     fig.update_xaxes(side="top", tickangle=-35 if label_cols else 0, showgrid=False)
     fig.update_yaxes(showgrid=False)
@@ -3003,14 +4000,17 @@ def payer_pie_table(f, min_share=0.03):
 
 def chart_payer_pie(table):
     """CHART 4 - Pie chart: distribution of patients by payment type."""
-    fig = px.pie(table, names="Payer", values="Discharges", color="Payer", color_discrete_map=PAYER_COLORS)
+    pal = theme_palette()
+    fig = px.pie(table, names="Payer", values="Discharges", color="Payer", color_discrete_map=pal["PAYER_COLORS"])
+    slice_border = "#0B1220" if pal["dark"] else "#FFFFFF"
+    pie_text_font = dict(color="#070B14", size=12) if pal["dark"] else dict(size=12)
     fig.update_traces(
         textinfo="percent",
         textposition="inside",
         sort=False,
         insidetextorientation="horizontal",
-        textfont=dict(color="#070B14", size=12),
-        marker=dict(line=dict(color="#0B1220", width=2)),
+        textfont=pie_text_font,
+        marker=dict(line=dict(color=slice_border, width=2)),
         hovertemplate="<b>%{label}</b><br>%{value:,} discharges (%{percent})<extra></extra>",
     )
     fig.update_layout(legend=dict(orientation="h", y=-0.12))
@@ -3026,10 +4026,12 @@ def payer_charges_table(f, min_cases=30):
 
 def chart_payer_bar(g):
     """Companion to chart 4: what each payer's patients are billed on average."""
+    pal = theme_palette()
     fig = px.bar(g, x="Avg charges", y="Primary Payer", orientation="h", color="Primary Payer",
-                 color_discrete_map=PAYER_COLORS, custom_data=["Median charges", "Discharges"])
+                 color_discrete_map=pal["PAYER_COLORS"], custom_data=["Median charges", "Discharges"])
+    line_col = "rgba(255, 255, 255, 0.18)" if pal["dark"] else "rgba(255, 255, 255, 0.72)"
     fig.update_traces(
-        marker=dict(opacity=0.92, line=dict(color="rgba(255, 255, 255, 0.18)", width=1)),
+        marker=dict(opacity=0.92, line=dict(color=line_col, width=1)),
         hovertemplate="<b>%{y}</b><br>Average charges: $%{x:,.0f}<br>Median charges: $%{customdata[0]:,.0f}"
                       "<br>Discharges: %{customdata[1]:,}<extra></extra>",
     )
@@ -3039,22 +4041,25 @@ def chart_payer_bar(g):
 
 def chart_stay_hist(f, bin_width, log_y):
     """CHART 5 - Histogram: overall distribution of length of stay."""
-    fig = px.histogram(f, x="Stay Days", color_discrete_sequence=[BLUE], log_y=log_y)
+    pal = theme_palette()
+    fig = px.histogram(f, x="Stay Days", color_discrete_sequence=[pal["BLUE"]], log_y=log_y)
+    bar_line = "#070B14" if pal["dark"] else "#FFFFFF"
+    annot_bg = "rgba(11, 18, 34, 0.88)" if pal["dark"] else "rgba(255, 255, 255, 0.94)"
     fig.update_traces(
         xbins=dict(start=0.5, size=bin_width),
-        marker=dict(color=BLUE, opacity=0.88, line=dict(color="#070B14", width=0.8)),
+        marker=dict(color=pal["BLUE"], opacity=0.88, line=dict(color=bar_line, width=0.8)),
         hovertemplate="Stay: %{x} days<br>Discharges: %{y:,}<extra></extra>",
     )
     mean, median = f["Stay Days"].mean(), f["Stay Days"].median()
     fig.add_vline(
-        x=mean, line_dash="dash", line_color=ORANGE, line_width=2,
+        x=mean, line_dash="dash", line_color=pal["ORANGE"], line_width=2,
         annotation_text=f"Mean {mean:.1f} d", annotation_position="top right",
-        annotation_bgcolor="rgba(11, 18, 34, 0.88)", annotation_font_color=ORANGE,
+        annotation_bgcolor=annot_bg, annotation_font_color=pal["ORANGE"],
     )
     fig.add_vline(
-        x=median, line_dash="dot", line_color=AQUA, line_width=2,
+        x=median, line_dash="dot", line_color=pal["AQUA"], line_width=2,
         annotation_text=f"Median {median:.0f} d", annotation_position="top left",
-        annotation_bgcolor="rgba(11, 18, 34, 0.88)", annotation_font_color=AQUA,
+        annotation_bgcolor=annot_bg, annotation_font_color=pal["AQUA"],
     )
     fig.update_layout(xaxis_title="Length of stay (days)", yaxis_title="Number of discharges", bargap=0.05)
     return tidy(fig, height=420)
@@ -3152,20 +4157,28 @@ def apply_filters(df, sel):
 # =============================================================================
 def _sidebar_group_html(title: str) -> str:
     """Return sidebar section heading markup paired with its matching HUD icon."""
-    icon = _hud_svg(SIDEBAR_GROUP_ICONS.get(title, ""), size=14, color="#38BDF8")
+    icon_color = "#38BDF8" if is_dark_mode() else "#0284C7"
+    icon = _hud_svg(SIDEBAR_GROUP_ICONS.get(title, ""), size=14, color=icon_color)
     return f'<div class="ms-filter-group">{icon}<span>{html.escape(title)}</span></div>'
 
 
 def render_sidebar(df: pd.DataFrame) -> tuple[dict, pd.DataFrame]:
-    """Render the dark-tech filter sidebar, session badge, and logout button."""
+    """Render the themed filter sidebar, session badge, theme toggle, and logout button."""
     auth_user = st.session_state.get("auth_user") or "Operator"
     auth_mode = st.session_state.get("auth_mode") or "Operator"
+    dark = is_dark_mode()
+    sidebar_logo_svg = _medical_cross_svg(38, "msCrossSidebar", dark=dark)
+    avatar_svg = _hud_svg(
+        '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+        size=14,
+        color="#38BDF8" if dark else "#0284C7",
+    )
 
     with st.sidebar:
         render_raw_html(
             f"""
             <div class="ms-sidebar-brand">
-                {MEDISCOPE_SIDEBAR_LOGO_SVG}
+                {sidebar_logo_svg}
                 <div>
                     <div class="ms-sidebar-brand-title">MediScope</div>
                     <div class="ms-sidebar-brand-sub">Telemetry Console</div>
@@ -3173,7 +4186,7 @@ def render_sidebar(df: pd.DataFrame) -> tuple[dict, pd.DataFrame]:
             </div>
             <div class="ms-user-pill">
                 <div class="ms-user-name">
-                    <span class="ms-avatar-ring">{USER_AVATAR_SVG}</span>
+                    <span class="ms-avatar-ring">{avatar_svg}</span>
                     <span class="ms-status-dot"></span>
                     <span>{html.escape(auth_user)}</span>
                 </div>
@@ -3181,6 +4194,16 @@ def render_sidebar(df: pd.DataFrame) -> tuple[dict, pd.DataFrame]:
             </div>
             """
         )
+
+        if st.session_state.get("dash_dark_mode") != dark:
+            st.session_state["dash_dark_mode"] = dark
+        with st.container(key="dash_dark_pill"):
+            st.toggle(
+                "Dark Mode",
+                key="dash_dark_mode",
+                on_change=_sync_dark_mode,
+                args=("dash_dark_mode",),
+            )
 
         st.caption("Leave a filter empty to include everything.")
 
@@ -3238,21 +4261,37 @@ def render_hero_header(f: pd.DataFrame, df: pd.DataFrame, no_outliers: bool) -> 
     """Render the modern tech hero banner with active cohort telemetry."""
     auth_user = st.session_state.get("auth_user") or "Operator"
     outlier_chip = "Outliers Excluded" if no_outliers else "All Records"
+    dark = is_dark_mode()
+    c_primary = "#38BDF8" if dark else "#0284C7"
+    c_shield = "#7DD3FC" if dark else "#0369A1"
+    chip_terminal = _hud_svg(
+        '<rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>',
+        size=12, color=c_primary,
+    )
+    chip_shield = _hud_svg(
+        '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/>',
+        size=12, color=c_shield,
+    )
+    user_svg = _hud_svg(
+        '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+        size=14, color=c_primary,
+    )
+    hero_pulse = _hero_pulse_svg(dark=dark)
     render_raw_html(
         f"""
         <div class="ms-hero">
             <div class="ms-hero-top">
                 <div class="ms-hero-badges">
-                    <span class="ms-chip">{CHIP_TERMINAL_SVG}<span>MEDISCOPE // NY SPARCS 2021</span></span>
+                    <span class="ms-chip">{chip_terminal}<span>MEDISCOPE // NY SPARCS 2021</span></span>
                     <span class="ms-chip ms-chip-teal"><span class="ms-status-dot"></span>{len(f):,} / {len(df):,} ACTIVE</span>
-                    <span class="ms-chip">{CHIP_SHIELD_SVG}<span>{outlier_chip}</span></span>
+                    <span class="ms-chip">{chip_shield}<span>{outlier_chip}</span></span>
                 </div>
                 <div class="ms-hero-badges">
-                    <span class="ms-chip">{USER_AVATAR_SVG}<span>SESSION: {html.escape(auth_user.upper())}</span></span>
+                    <span class="ms-chip">{user_svg}<span>SESSION: {html.escape(auth_user.upper())}</span></span>
                 </div>
             </div>
             <div class="ms-hero-title-row">
-                {MEDISCOPE_HERO_PULSE_SVG}
+                {hero_pulse}
                 <h1 class="ms-hero-title">Hospital Inpatient Discharges Dashboard</h1>
             </div>
             <p class="ms-hero-sub">
@@ -3393,13 +4432,15 @@ def render_eda_tab(f: pd.DataFrame) -> None:
     with st.container(border=True, key="card_eda_dx_sev"):
         st.subheader("Diagnosis category × severity: average stay (groupby + pivot_table)")
         st.caption(f"Cells built from fewer than {MIN_CELL} discharges are left blank.")
+        pal = theme_palette()
         piv = mean_pivot(f, "Dx Category", "Severity")
         piv = piv.loc[piv.mean(axis=1).sort_values(ascending=False).index]
         piv.columns = piv.columns.astype(str)
-        fig = px.imshow(piv, aspect="auto", color_continuous_scale=HEAT_SCALE, text_auto=".1f",
+        fig = px.imshow(piv, aspect="auto", color_continuous_scale=pal["HEAT_SCALE"], text_auto=".1f",
                         labels=dict(color="Avg stay (days)", x="", y=""))
         fig.update_traces(xgap=2, ygap=2, hovertemplate="%{y}<br>Severity: %{x}<br>Average stay: %{z:.1f} days<extra></extra>")
-        fig.update_layout(coloraxis_colorbar=dict(tickfont=dict(color="#CBD5E1"), title_font=dict(color="#CBD5E1")))
+        cb_color = "#CBD5E1" if pal["dark"] else "#334155"
+        fig.update_layout(coloraxis_colorbar=dict(tickfont=dict(color=cb_color), title_font=dict(color=cb_color)))
         fig = tidy(fig, height=max(380, 26 * len(piv) + 100))
         fig.update_xaxes(showgrid=False)
         fig.update_yaxes(showgrid=False)
@@ -3414,7 +4455,7 @@ def render_eda_tab(f: pd.DataFrame) -> None:
         ag = (f[f["Gender"].isin(["Female", "Male"])].groupby(["Age Group", "Gender"], observed=True)["Total Charges"]
               .agg(agg).reset_index())
         fig = px.bar(ag, x="Age Group", y="Total Charges", color="Gender", barmode="group",
-                     color_discrete_map={"Female": BLUE, "Male": ORANGE}, category_orders={"Age Group": AGE_ORDER})
+                     color_discrete_map={"Female": pal["BLUE"], "Male": pal["ORANGE"]}, category_orders={"Age Group": AGE_ORDER})
         fig.update_layout(yaxis_title=metric + " (US$)", xaxis_title=None, yaxis_tickprefix="$",
                           legend=dict(orientation="h", y=1.1, title=None))
         fig.update_traces(hovertemplate="%{x}<br>%{fullData.name}: $%{y:,.0f}<extra></extra>")
@@ -3424,7 +4465,7 @@ def render_eda_tab(f: pd.DataFrame) -> None:
         st.subheader("Stay vs charges (sampled points)")
         pts = f.sample(min(4000, len(f)), random_state=1)
         fig = px.scatter(pts, x="Stay Days", y="Total Charges", color="Severity", log_x=True, log_y=True, opacity=0.52,
-                         category_orders={"Severity": SEVERITY_ORDER}, color_discrete_map=SEVERITY_COLORS)
+                         category_orders={"Severity": SEVERITY_ORDER}, color_discrete_map=pal["SEVERITY_COLORS"])
         fig.update_layout(xaxis_title="Length of stay (days, log scale)", yaxis_title="Total charges (US$, log scale)",
                           legend=dict(orientation="h", y=1.1, title=None))
         fig = tidy(fig, height=400)
@@ -3451,13 +4492,14 @@ def render_eda_tab(f: pd.DataFrame) -> None:
 
 def render_cleaning_tab(df: pd.DataFrame, cleaning_log: pd.DataFrame, missing_table: pd.DataFrame, summary: dict) -> None:
     """Render Tab 3 with cleaning metrics, step-by-step log, missing-value chart, and preview."""
+    pal = theme_palette()
     st.header("Data preprocessing and cleaning")
     render_kpi_cards([
-        {"label": "Rows loaded", "value": f"{summary['raw_rows']:,}", "sub": "Raw 5% sample input", "accent": BLUE},
+        {"label": "Rows loaded", "value": f"{summary['raw_rows']:,}", "sub": "Raw 5% sample input", "accent": pal["BLUE"]},
         {"label": "Rows after cleaning", "value": f"{summary['clean_rows']:,}",
-         "sub": f"{summary['clean_rows'] / summary['raw_rows']:.1%} retained", "accent": AQUA},
-        {"label": "Columns loaded", "value": str(summary["raw_cols"]), "sub": "Original SPARCS fields", "accent": VIOLET},
-        {"label": "Columns after cleaning", "value": str(summary["clean_cols"]), "sub": "Includes 5 engineered", "accent": ORANGE},
+         "sub": f"{summary['clean_rows'] / summary['raw_rows']:.1%} retained", "accent": pal["AQUA"]},
+        {"label": "Columns loaded", "value": str(summary["raw_cols"]), "sub": "Original SPARCS fields", "accent": pal["VIOLET"]},
+        {"label": "Columns after cleaning", "value": str(summary["clean_cols"]), "sub": "Includes 5 engineered", "accent": pal["ORANGE"]},
     ])
     st.caption(f"The repository sample is a random 5% of the original {FULL_FILE_ROWS:,}-row file "
                "(created with scripts/make_sample.py).")
@@ -3468,12 +4510,13 @@ def render_cleaning_tab(df: pd.DataFrame, cleaning_log: pd.DataFrame, missing_ta
 
     with st.container(border=True, key="card_clean_missing"):
         st.subheader("Missing values in the raw data")
+        annot_bg = "rgba(11, 18, 34, 0.88)" if pal["dark"] else "rgba(255, 255, 255, 0.94)"
         fig = px.bar(missing_table.sort_values("Missing %"), x="Missing %", y="Column", orientation="h",
-                     color_discrete_sequence=[BLUE])
+                     color_discrete_sequence=[pal["BLUE"]])
         fig.add_vline(
-            x=NULL_LIMIT * 100, line_dash="dash", line_color=ORANGE, line_width=2,
+            x=NULL_LIMIT * 100, line_dash="dash", line_color=pal["ORANGE"], line_width=2,
             annotation_text="50% drop limit", annotation_position="bottom right",
-            annotation_bgcolor="rgba(11, 18, 34, 0.88)", annotation_font_color=ORANGE,
+            annotation_bgcolor=annot_bg, annotation_font_color=pal["ORANGE"],
         )
         fig.update_traces(hovertemplate="%{y}: %{x:.1f}% missing<extra></extra>")
         fig.update_layout(yaxis_title=None, xaxis_title="Missing values (%)")
@@ -3590,16 +4633,17 @@ def main() -> None:
         st.warning("Fewer than 30 discharges match these filters - widen the filters to see reliable charts.")
         st.stop()
 
+    pal = theme_palette()
     render_kpi_cards([
-        {"label": "Discharges", "value": f"{len(f):,}", "sub": f"{len(f) / len(df):.1%} of cleaned sample", "accent": BLUE},
+        {"label": "Discharges", "value": f"{len(f):,}", "sub": f"{len(f) / len(df):.1%} of cleaned sample", "accent": pal["BLUE"]},
         {"label": "Average stay", "value": f"{f['Stay Days'].mean():.1f} days",
-         "sub": "Mean pulled up by long stays", "accent": AQUA},
+         "sub": "Mean pulled up by long stays", "accent": pal["AQUA"]},
         {"label": "Median stay", "value": f"{f['Stay Days'].median():.0f} days",
-         "sub": "50th percentile inpatient stay", "accent": "#60A5FA"},
+         "sub": "50th percentile inpatient stay", "accent": pal["MEDIAN_KPI"]},
         {"label": "Average charges", "value": f"${f['Total Charges'].mean():,.0f}",
-         "sub": f"Mean cost {usd(f['Total Costs'].mean())}", "accent": VIOLET},
+         "sub": f"Mean cost {usd(f['Total Costs'].mean())}", "accent": pal["VIOLET"]},
         {"label": "Median charges", "value": f"${f['Total Charges'].median():,.0f}",
-         "sub": f"Median cost {usd(f['Total Costs'].median())}", "accent": ORANGE},
+         "sub": f"Median cost {usd(f['Total Costs'].median())}", "accent": pal["ORANGE"]},
     ])
 
     tab_dash, tab_eda, tab_clean, tab_problem = st.tabs(
