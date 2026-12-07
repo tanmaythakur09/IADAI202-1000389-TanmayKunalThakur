@@ -66,7 +66,7 @@ The **EDA & Insights** tab writes a plain-English answer to each question, and t
 
 | | Feature |
 |---|---|
-| 🔐 | **Login screen** with a demo account and a one-click guest mode, plus a light/dark switch on the login page |
+| 🔐 | **Login screen** with a demo account and a one-click guest mode, plus a **Dark/Light Mode switch** that restyles the whole dashboard |
 | 🎛️ | **Sidebar filters:** region, county, age group, gender, severity, payer, admission type, length-of-stay range and an outlier switch. KPIs, charts and insights all react. |
 | 📊 | **Five required interactive Plotly charts** (hover, zoom, pan, download as PNG), each with a *View chart data* table |
 | 🔍 | **EDA & Insights:** statistical summary (mean, 95 % CI, median, SD, IQR, skewness), Spearman correlation, `groupby` and `pivot_table` analyses |
