@@ -84,7 +84,7 @@ LIGHT_SEVERITY_COLORS = {
     "Major": "#7C3AED",
     "Extreme": "#EA580C",
 }
-LIGHT_HEAT_SCALE = ["#E0F2FE", "#7DD3FC", "#0EA5E9", "#0D9488", "#F59E0B"]
+LIGHT_HEAT_SCALE = ["#E0F2FE", "#7DD3FC", "#38BDF8", "#0EA5E9", "#F59E0B"]
 LIGHT_PAYER_COLORS = {
     "Medicare": LIGHT_BLUE, "Medicaid": LIGHT_ORANGE, "Private Health Insurance": LIGHT_AQUA,
     "Blue Cross/Blue Shield": LIGHT_YELLOW, "Managed Care, Unspecified": LIGHT_MAGENTA,
@@ -206,9 +206,9 @@ def _medical_cross_svg(size: int, grad_id: str, dark: bool = True) -> str:
         inner_stroke = "rgba(224,242,254,0.58)"
         pulse_stroke = "#E0F2FE"
     else:
-        s0, s1, s2 = "#38BDF8", "#0284C7", "#1D4ED8"
-        outer_fill = "rgba(2,132,199,0.14)"
-        inner_stroke = "rgba(2,132,199,0.34)"
+        s0, s1, s2 = "#38BDF8", "#0EA5E9", "#0284C7"
+        outer_fill = "rgba(56,189,248,0.22)"
+        inner_stroke = "rgba(255,255,255,0.85)"
         pulse_stroke = "#0369A1"
     return (
         f'<svg width="{size}" height="{size}" viewBox="0 0 48 48" fill="none" '
@@ -488,9 +488,9 @@ def inject_theme_css(authenticated: bool) -> None:
             light_dash_bg = LOGIN_BG_LIGHT_FILE if LOGIN_BG_LIGHT_FILE.is_file() else DASHBOARD_BG_FILE
             dash_bg_css = _fixed_bg_css(
                 light_dash_bg,
-                app_bg_color="#EDF5FE",
-                overlay="linear-gradient(180deg, rgba(244, 249, 255, 0.84) 0%, rgba(237, 245, 254, 0.88) 50%, rgba(240, 247, 255, 0.90) 100%)",
-                bg_filter="brightness(1.03) saturate(0.95)",
+                app_bg_color="#EBF5FF",
+                overlay="linear-gradient(180deg, rgba(236, 246, 255, 0.80) 0%, rgba(242, 248, 255, 0.84) 52%, rgba(235, 245, 255, 0.88) 100%)",
+                bg_filter="brightness(1.02) saturate(1.04)",
                 opacity="1",
             )
             hosp_mtime = LOGIN_BG_LIGHT_FILE.stat().st_mtime_ns if LOGIN_BG_LIGHT_FILE.is_file() else 0
@@ -504,12 +504,30 @@ def inject_theme_css(authenticated: bool) -> None:
             pointer-events: none;
             z-index: 1;
             background-image: url("data:image/jpeg;base64,{hosp_b64}");
-            background-size: 860px auto;
-            background-position: right -300px top 62%;
+            background-size: 880px auto;
+            background-position: right -260px top 58%;
             background-repeat: no-repeat;
-            opacity: 0.62;
-            -webkit-mask-image: linear-gradient(96deg, transparent 0%, transparent 46%, rgba(0, 0, 0, 0.32) 66%, rgba(0, 0, 0, 0.88) 100%);
-            mask-image: linear-gradient(96deg, transparent 0%, transparent 46%, rgba(0, 0, 0, 0.32) 66%, rgba(0, 0, 0, 0.88) 100%);
+            opacity: 0.78;
+            -webkit-mask-image: linear-gradient(96deg, transparent 0%, transparent 38%, rgba(0, 0, 0, 0.45) 62%, rgba(0, 0, 0, 0.95) 100%);
+            mask-image: linear-gradient(96deg, transparent 0%, transparent 38%, rgba(0, 0, 0, 0.45) 62%, rgba(0, 0, 0, 0.95) 100%);
+        }}
+        [data-testid="stSidebar"]::after {{
+            content: "";
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            background-image: url("data:image/jpeg;base64,{hosp_b64}");
+            background-size: 560px auto;
+            background-position: left -18px bottom -8px;
+            background-repeat: no-repeat;
+            opacity: 0.24;
+            -webkit-mask-image: linear-gradient(180deg, transparent 0%, transparent 64%, rgba(0, 0, 0, 0.32) 82%, rgba(0, 0, 0, 0.90) 100%);
+            mask-image: linear-gradient(180deg, transparent 0%, transparent 64%, rgba(0, 0, 0, 0.32) 82%, rgba(0, 0, 0, 0.90) 100%);
+        }}
+        [data-testid="stSidebarContent"] {{
+            position: relative !important;
+            z-index: 1 !important;
         }}
                 """
         dash_bg_css += """
@@ -946,7 +964,7 @@ def inject_theme_css(authenticated: bool) -> None:
         [data-testid="stCheckbox"] label {
             width: 100% !important;
             min-height: 40px !important;
-            padding: 0.45rem 0.78rem !important;
+            padding: 0.40rem 0.48rem !important;
             border-radius: 12px !important;
             background: linear-gradient(180deg, rgba(7, 22, 54, 0.74), rgba(4, 14, 34, 0.86)) !important;
             border: 1px solid rgba(56, 189, 248, 0.24) !important;
@@ -978,7 +996,7 @@ def inject_theme_css(authenticated: bool) -> None:
         [data-testid="stCheckbox"] [data-testid="stWidgetLabel"] p {
             color: #E2E8F0 !important;
             font-weight: 500 !important;
-            font-size: 0.86rem !important;
+            font-size: 0.79rem !important;
         }
         [data-testid="stCheckbox"] label[data-selected="true"] [data-testid="stWidgetLabel"] p,
         [data-testid="stCheckbox"] label:has(input:checked) [data-testid="stWidgetLabel"] p {
@@ -1152,9 +1170,9 @@ def inject_theme_css(authenticated: bool) -> None:
 
         /* Header & popover menus */
         [data-testid="stHeader"] {
-            background: rgba(255, 255, 255, 0.84) !important;
-            border-bottom: 1px solid rgba(14, 165, 233, 0.20) !important;
-            box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05) !important;
+            background: linear-gradient(90deg, rgba(255, 255, 255, 0.86) 0%, rgba(240, 249, 255, 0.80) 100%) !important;
+            border-bottom: 1px solid rgba(56, 189, 248, 0.28) !important;
+            box-shadow: 0 4px 20px rgba(14, 165, 233, 0.08) !important;
         }
         [data-testid="stHeader"] button,
         [data-testid="stExpandSidebarButton"],
@@ -1168,22 +1186,24 @@ def inject_theme_css(authenticated: bool) -> None:
             fill: currentColor !important;
         }
         [data-testid="stAppDeployButton"] button {
-            background: linear-gradient(135deg, #EFF6FF, #E0F2FE) !important;
-            border: 1px solid rgba(14, 165, 233, 0.42) !important;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.92), rgba(224, 242, 254, 0.86)) !important;
+            border: 1px solid rgba(56, 189, 248, 0.46) !important;
             color: #0369A1 !important;
-            box-shadow: 0 2px 10px rgba(2, 132, 199, 0.12) !important;
+            box-shadow: 0 3px 12px rgba(14, 165, 233, 0.12), inset 0 1px 0 #FFFFFF !important;
         }
         [data-testid="stAppDeployButton"] button:hover {
-            border-color: #0284C7 !important;
+            border-color: #0EA5E9 !important;
             background: linear-gradient(135deg, #E0F2FE, #BAE6FD) !important;
-            box-shadow: 0 4px 14px rgba(2, 132, 199, 0.20) !important;
+            box-shadow: 0 5px 16px rgba(14, 165, 233, 0.22) !important;
         }
         [data-testid="stMainMenuPopover"] [role="menu"],
         [data-baseweb="popover"] > div,
         [role="tooltip"] {
-            background: rgba(255, 255, 255, 0.98) !important;
-            border: 1px solid rgba(14, 165, 233, 0.28) !important;
-            box-shadow: 0 14px 34px rgba(15, 23, 42, 0.12) !important;
+            background: rgba(255, 255, 255, 0.96) !important;
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(56, 189, 248, 0.34) !important;
+            box-shadow: 0 14px 34px rgba(14, 165, 233, 0.14) !important;
             color: #0F172A !important;
         }
         [data-testid="stMainMenuPopover"] [role="menuitem"],
@@ -1193,11 +1213,13 @@ def inject_theme_css(authenticated: bool) -> None:
             color: #0F172A !important;
         }
 
-        /* Light clinical sidebar */
+        /* Light clinical frosted-glass sidebar */
         [data-testid="stSidebar"] {
-            background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(244, 248, 255, 0.98) 100%) !important;
-            border-right: 1px solid rgba(14, 165, 233, 0.22) !important;
-            box-shadow: 4px 0 28px rgba(15, 23, 42, 0.06), inset -1px 0 0 rgba(14, 165, 233, 0.16) !important;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.93) 0%, rgba(242, 248, 255, 0.86) 62%, rgba(226, 242, 255, 0.78) 100%) !important;
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-right: 1px solid rgba(56, 189, 248, 0.30) !important;
+            box-shadow: 4px 0 28px rgba(14, 165, 233, 0.08), inset -1px 0 0 rgba(255, 255, 255, 0.80) !important;
         }
         [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p {
             color: #334155 !important;
@@ -1206,91 +1228,103 @@ def inject_theme_css(authenticated: bool) -> None:
             color: #475569 !important;
         }
         [data-testid="stSidebar"] .ms-sidebar-brand {
-            background: linear-gradient(135deg, #EFF6FF, #E0F2FE) !important;
-            border: 1px solid #BAE6FD !important;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.94), rgba(235, 246, 255, 0.86)) !important;
+            border: 1px solid rgba(56, 189, 248, 0.34) !important;
             box-shadow:
-                0 6px 18px rgba(2, 132, 199, 0.08),
-                inset 0 1px 0 #FFFFFF,
-                inset 0 -2px 0 rgba(2, 132, 199, 0.45) !important;
+                0 8px 22px rgba(14, 165, 233, 0.11),
+                inset 0 1px 0 #FFFFFF !important;
+        }
+        .ms-sidebar-brand svg {
+            filter: drop-shadow(0 4px 12px rgba(14, 165, 233, 0.30));
         }
         .ms-sidebar-brand-title {
-            color: #0F172A !important;
+            color: #0B1220 !important;
         }
         .ms-sidebar-brand-sub {
             color: #0284C7 !important;
+            font-weight: 600 !important;
         }
         [data-testid="stSidebar"] .ms-user-pill {
-            background: #FFFFFF !important;
-            border: 1px solid #CBD5E1 !important;
-            box-shadow: 0 3px 10px rgba(15, 23, 42, 0.05) !important;
+            background: rgba(255, 255, 255, 0.88) !important;
+            border: 1px solid rgba(56, 189, 248, 0.28) !important;
+            box-shadow: 0 4px 12px rgba(14, 165, 233, 0.07), inset 0 1px 0 #FFFFFF !important;
         }
         .ms-avatar-ring {
             background: #E0F2FE !important;
             border: 1px solid #7DD3FC !important;
         }
         .ms-user-name {
-            color: #0F172A !important;
+            color: #0B1220 !important;
         }
         .ms-role-tag {
             color: #0369A1 !important;
             background: #E0F2FE !important;
-            border: 1px solid #BAE6FD !important;
+            border: 1px solid #7DD3FC !important;
+        }
+        .st-key-dash_dark_pill [data-testid="stCheckbox"] label {
+            background: rgba(255, 255, 255, 0.88) !important;
+            border: 1px solid rgba(56, 189, 248, 0.30) !important;
+            box-shadow: 0 4px 12px rgba(14, 165, 233, 0.07), inset 0 1px 0 #FFFFFF !important;
         }
         .st-key-dash_dark_pill [data-testid="stCheckbox"] [data-testid="stWidgetLabel"]::before {
-            background: #0284C7 !important;
+            background: #0F172A !important;
         }
         .st-key-dash_dark_pill [data-testid="stCheckbox"] label > div:first-of-type {
-            background-color: #CBD5E1 !important;
-            border: 1px solid #94A3B8 !important;
+            background-color: #DCE7F5 !important;
+            border: 1px solid #93C5FD !important;
         }
         [data-testid="stSidebar"] .ms-filter-group {
-            background: linear-gradient(90deg, rgba(14, 165, 233, 0.13), rgba(14, 165, 233, 0.03) 78%, transparent) !important;
-            border-left: 3px solid #0284C7 !important;
-            color: #0369A1 !important;
+            border-radius: 9px !important;
+            padding: 0.38rem 0.65rem !important;
+            background: linear-gradient(90deg, rgba(224, 242, 254, 0.82), rgba(239, 246, 255, 0.44)) !important;
+            border: 1px solid rgba(56, 189, 248, 0.30) !important;
+            border-left: 3px solid #0EA5E9 !important;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
+            color: #0284C7 !important;
         }
         [data-testid="stSidebar"] .ms-filter-group svg {
             color: #0284C7 !important;
             filter: none !important;
         }
         [data-testid="stSidebar"] .react-aria-ComboBox > div:first-of-type:not(:has([data-tag]))::before {
-            background: #0284C7 !important;
-            opacity: 0.85 !important;
+            background: #0EA5E9 !important;
+            opacity: 0.88 !important;
         }
         [data-testid="stSidebar"] hr {
-            border-color: rgba(148, 163, 184, 0.30) !important;
+            border-color: rgba(14, 165, 233, 0.16) !important;
         }
         [data-testid="stSidebar"] .ms-sidebar-telemetry {
-            background: linear-gradient(180deg, #FFFFFF, #F0F9FF) !important;
-            border: 1px solid #BAE6FD !important;
+            background: linear-gradient(160deg, rgba(255, 255, 255, 0.92), rgba(232, 245, 255, 0.86)) !important;
+            border: 1px solid rgba(56, 189, 248, 0.34) !important;
             box-shadow:
-                0 6px 18px rgba(15, 23, 42, 0.06),
+                0 8px 22px rgba(14, 165, 233, 0.10),
                 inset 0 1px 0 #FFFFFF,
-                inset 0 -2px 0 rgba(2, 132, 199, 0.55) !important;
+                inset 0 -2px 0 rgba(14, 165, 233, 0.40) !important;
         }
         .ms-sidebar-telemetry-label {
             color: #475569 !important;
         }
         .ms-sidebar-telemetry-val {
-            color: #0F172A !important;
+            color: #0B1220 !important;
         }
         .ms-sidebar-telemetry-sub {
-            color: #0D9488 !important;
+            color: #059669 !important;
         }
         [data-testid="stSidebar"] .st-key-logout_btn button {
-            background: #FFFFFF !important;
-            border: 1px solid #CBD5E1 !important;
-            color: #0F172A !important;
-            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05), inset 0 -2px 0 rgba(2, 132, 199, 0.35) !important;
+            background: rgba(255, 255, 255, 0.90) !important;
+            border: 1px solid rgba(56, 189, 248, 0.34) !important;
+            color: #0B1220 !important;
+            box-shadow: 0 4px 12px rgba(14, 165, 233, 0.08), inset 0 1px 0 #FFFFFF !important;
         }
         [data-testid="stSidebar"] .st-key-logout_btn button p,
         [data-testid="stSidebar"] .st-key-logout_btn button span {
-            color: #0F172A !important;
+            color: #0B1220 !important;
         }
         [data-testid="stSidebar"] .st-key-logout_btn button:hover {
             border-color: #EF4444 !important;
             background: #FEF2F2 !important;
             color: #B91C1C !important;
-            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.14), inset 0 -2px 0 #EF4444 !important;
+            box-shadow: 0 4px 14px rgba(239, 68, 68, 0.14), inset 0 -2px 0 #EF4444 !important;
         }
         [data-testid="stSidebar"] .st-key-logout_btn button:hover p,
         [data-testid="stSidebar"] .st-key-logout_btn button:hover span {
@@ -1309,16 +1343,16 @@ def inject_theme_css(authenticated: bool) -> None:
         [data-testid="stSidebar"] [data-baseweb="select"] > div,
         [data-testid="stMultiSelect"] .react-aria-ComboBox > div:first-of-type,
         [data-testid="stMultiSelect"] [data-baseweb="select"] > div {
-            background: #FFFFFF !important;
-            border: 1px solid #CBD5E1 !important;
-            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04) !important;
+            background: rgba(255, 255, 255, 0.90) !important;
+            border: 1px solid rgba(125, 211, 252, 0.58) !important;
+            box-shadow: 0 2px 8px rgba(14, 165, 233, 0.06), inset 0 1px 0 #FFFFFF !important;
             color: #0F172A !important;
         }
         [data-testid="stSidebar"] [data-testid="stMultiSelect"] .react-aria-ComboBox > div:first-of-type:hover,
         [data-testid="stSidebar"] [data-baseweb="select"] > div:hover,
         [data-testid="stMultiSelect"] .react-aria-ComboBox > div:first-of-type:hover,
         [data-testid="stMultiSelect"] [data-baseweb="select"] > div:hover {
-            background: #F8FAFC !important;
+            background: #FFFFFF !important;
             border-color: #38BDF8 !important;
             box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.12) !important;
         }
@@ -1331,8 +1365,8 @@ def inject_theme_css(authenticated: bool) -> None:
         [data-testid="stMultiSelect"]:has([data-tag]) .react-aria-ComboBox > div:first-of-type,
         [data-testid="stMultiSelect"] [data-baseweb="select"] > div:focus-within {
             background: #FFFFFF !important;
-            border-color: #0284C7 !important;
-            box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.14), inset 0 -2px 0 #0284C7 !important;
+            border-color: #0EA5E9 !important;
+            box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.14), inset 0 -2px 0 #0EA5E9 !important;
         }
         [data-testid="stSidebar"] [data-testid="stMultiSelect"] input,
         [data-testid="stMultiSelect"] input {
@@ -1341,7 +1375,7 @@ def inject_theme_css(authenticated: bool) -> None:
         [data-testid="stSidebar"] [data-testid="stMultiSelect"] input::placeholder,
         [data-testid="stMultiSelect"] input::placeholder,
         [data-testid="stSidebar"] [data-testid="stMultiSelect"] .react-aria-ComboBox > div:first-of-type > span {
-            color: #64748B !important;
+            color: #475569 !important;
         }
         [data-testid="stSidebar"] [data-testid="stMultiSelect"] span[data-tag],
         [data-testid="stMultiSelect"] span[data-tag],
@@ -1366,9 +1400,11 @@ def inject_theme_css(authenticated: bool) -> None:
             color: #0369A1 !important;
         }
         [data-testid="stMultiSelectDropdown"] {
-            background: rgba(255, 255, 255, 0.98) !important;
-            border: 1px solid #BAE6FD !important;
-            box-shadow: 0 14px 34px rgba(15, 23, 42, 0.12) !important;
+            background: rgba(255, 255, 255, 0.97) !important;
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(56, 189, 248, 0.42) !important;
+            box-shadow: 0 14px 34px rgba(14, 165, 233, 0.14) !important;
             color: #475569 !important;
         }
         [data-testid="stMultiSelectDropdown"] > div,
@@ -1389,127 +1425,154 @@ def inject_theme_css(authenticated: bool) -> None:
 
         /* Light hero banner */
         .ms-hero {
-            background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(240, 249, 255, 0.94) 100%) !important;
-            border: 1px solid rgba(14, 165, 233, 0.28) !important;
-            box-shadow: 0 14px 38px rgba(15, 23, 42, 0.08), inset 0 1px 0 #FFFFFF !important;
+            background: linear-gradient(95deg, rgba(255, 255, 255, 0.93) 0%, rgba(242, 249, 255, 0.84) 48%, rgba(224, 242, 254, 0.56) 100%) !important;
+            border: 1px solid rgba(56, 189, 248, 0.38) !important;
+            box-shadow: 0 16px 40px rgba(14, 165, 233, 0.12), 0 0 24px rgba(56, 189, 248, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
         }
         .ms-hero::before {
-            background: linear-gradient(90deg, #0284C7, #0EA5E9, #0D9488, rgba(14, 165, 233, 0.18)) !important;
+            background: linear-gradient(90deg, #0EA5E9, #38BDF8, #14B8A6, rgba(56, 189, 248, 0.18)) !important;
         }
         .ms-chip {
-            background: #EFF6FF !important;
-            border: 1px solid #BAE6FD !important;
+            background: rgba(255, 255, 255, 0.86) !important;
+            border: 1px solid rgba(56, 189, 248, 0.42) !important;
             color: #0369A1 !important;
+            box-shadow: 0 2px 8px rgba(14, 165, 233, 0.08) !important;
         }
         .ms-chip-teal {
-            background: #CCFBF1 !important;
-            border-color: #5EEAD4 !important;
-            color: #0F766E !important;
+            background: linear-gradient(135deg, rgba(209, 250, 229, 0.92), rgba(167, 243, 208, 0.80)) !important;
+            border-color: rgba(16, 185, 129, 0.45) !important;
+            color: #047857 !important;
+        }
+        .ms-chip-teal .ms-status-dot {
+            background: #10B981 !important;
+            box-shadow: 0 0 8px rgba(16, 185, 129, 0.55) !important;
         }
         [data-testid="stMarkdownContainer"] h1.ms-hero-title,
         .ms-hero-title {
-            background: linear-gradient(95deg, #0F172A 15%, #0369A1 65%, #0284C7 100%) !important;
+            background: none !important;
+            color: #0B1220 !important;
+            -webkit-text-fill-color: #0B1220 !important;
+        }
+        .ms-hero-title .ms-hero-accent {
+            background: linear-gradient(95deg, #22C8FF 0%, #0EA5E9 50%, #0284C7 100%) !important;
             -webkit-background-clip: text !important;
             -webkit-text-fill-color: transparent !important;
         }
         .ms-hero-sub,
         [data-testid="stMain"] .ms-hero-sub,
         [data-testid="stMain"] .ms-hero-sub strong {
-            color: #334155 !important;
+            color: #1E293B !important;
         }
         [data-testid="stMain"] .ms-hero-sub strong {
-            color: #0F172A !important;
+            color: #0B1220 !important;
         }
 
-        /* Light KPI cards */
+        /* Light pastel-tinted frosted KPI cards */
         .ms-kpi {
-            background: linear-gradient(172deg, #FFFFFF 0%, #F8FAFC 100%) !important;
-            border: 1px solid rgba(14, 165, 233, 0.22) !important;
-            box-shadow: 0 10px 26px rgba(15, 23, 42, 0.06), inset 0 1px 0 #FFFFFF !important;
+            background: linear-gradient(155deg, rgba(255, 255, 255, 0.93) 0%, color-mix(in srgb, var(--kpi-accent, #0284C7) 13%, rgba(242, 248, 255, 0.88)) 100%) !important;
+            border: 1px solid color-mix(in srgb, var(--kpi-accent, #0EA5E9) 34%, rgba(186, 230, 253, 0.88)) !important;
+            box-shadow: 0 10px 26px rgba(14, 165, 233, 0.08), 0 2px 8px rgba(15, 23, 42, 0.04), inset 0 1px 0 #FFFFFF !important;
         }
         .ms-kpi::before {
-            background: radial-gradient(240px 100px at 85% 95%, color-mix(in srgb, var(--kpi-accent, #0284C7) 10%, transparent), transparent 72%) !important;
+            background: radial-gradient(240px 100px at 85% 95%, color-mix(in srgb, var(--kpi-accent, #0284C7) 14%, transparent), transparent 72%) !important;
         }
         .ms-kpi:hover {
-            border-color: color-mix(in srgb, var(--kpi-accent, #0284C7) 65%, #94A3B8) !important;
+            border-color: color-mix(in srgb, var(--kpi-accent, #0284C7) 68%, #7DD3FC) !important;
             box-shadow:
-                0 14px 32px rgba(15, 23, 42, 0.10),
-                0 0 18px color-mix(in srgb, var(--kpi-accent, #0284C7) 16%, transparent) !important;
+                0 14px 32px rgba(14, 165, 233, 0.13),
+                0 0 20px color-mix(in srgb, var(--kpi-accent, #0284C7) 20%, transparent),
+                inset 0 1px 0 #FFFFFF !important;
         }
         .ms-kpi-icon {
-            background: color-mix(in srgb, var(--kpi-accent, #0284C7) 12%, #FFFFFF) !important;
-            border: 1px solid color-mix(in srgb, var(--kpi-accent, #0284C7) 36%, transparent) !important;
+            background: color-mix(in srgb, var(--kpi-accent, #0284C7) 14%, #FFFFFF) !important;
+            border: 1px solid color-mix(in srgb, var(--kpi-accent, #0284C7) 38%, transparent) !important;
         }
         .ms-kpi-label {
-            color: #475569 !important;
+            color: #334155 !important;
         }
         .ms-kpi-value {
-            color: #0F172A !important;
+            color: #0B1220 !important;
         }
         .ms-kpi-sub {
-            color: #64748B !important;
+            color: #475569 !important;
         }
         .ms-kpi-wave {
-            opacity: 0.28 !important;
+            opacity: 0.30 !important;
         }
 
         /* Light tabs dock */
         [data-testid="stTabs"] [role="tablist"],
         [data-baseweb="tab-list"] {
-            background: rgba(255, 255, 255, 0.90) !important;
-            border: 1px solid rgba(14, 165, 233, 0.24) !important;
-            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06), inset 0 1px 0 #FFFFFF !important;
+            background: rgba(255, 255, 255, 0.80) !important;
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(56, 189, 248, 0.30) !important;
+            box-shadow: 0 8px 26px rgba(14, 165, 233, 0.09), inset 0 1px 0 #FFFFFF !important;
         }
         [data-testid="stTabs"] [data-testid="stTab"],
         [data-testid="stTabs"] [role="tab"],
         [data-baseweb="tab"] {
-            color: #475569 !important;
+            color: #334155 !important;
         }
         [data-testid="stTabs"] [data-testid="stTab"]:hover,
         [data-testid="stTabs"] [role="tab"]:hover,
         [data-baseweb="tab"]:hover {
-            color: #0369A1 !important;
-            background: #F0F9FF !important;
-            border-color: #BAE6FD !important;
+            color: #0284C7 !important;
+            background: rgba(224, 242, 254, 0.72) !important;
+            border-color: rgba(125, 211, 252, 0.75) !important;
         }
         [data-testid="stTabs"] [data-testid="stTab"][aria-selected="true"],
         [data-testid="stTabs"] [role="tab"][aria-selected="true"],
         [data-baseweb="tab"][aria-selected="true"] {
             color: #FFFFFF !important;
-            background: linear-gradient(135deg, #0284C7 0%, #2563EB 100%) !important;
-            border: 1px solid #0284C7 !important;
-            box-shadow: 0 6px 16px rgba(2, 132, 199, 0.28) !important;
+            background: linear-gradient(135deg, #22C8FF 0%, #0EA5E9 52%, #0284C7 100%) !important;
+            border: 1px solid rgba(56, 189, 248, 0.85) !important;
+            box-shadow: 0 6px 20px rgba(14, 165, 233, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.40) !important;
         }
 
-        /* Light chart & content cards + headings */
+        /* Light chart & content cards + headings across all tabs */
         div[class*="st-key-card_"],
         [data-testid="stVerticalBlockBorderWrapper"] {
-            background: rgba(255, 255, 255, 0.94) !important;
-            border: 1px solid rgba(14, 165, 233, 0.22) !important;
-            box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06), inset 0 1px 0 #FFFFFF !important;
+            background: linear-gradient(176deg, rgba(255, 255, 255, 0.90), rgba(244, 249, 255, 0.85)) !important;
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(56, 189, 248, 0.28) !important;
+            box-shadow: 0 12px 32px rgba(14, 165, 233, 0.08), inset 0 1px 0 #FFFFFF !important;
         }
         div[class*="st-key-card_"]::before {
-            background: linear-gradient(90deg, #0284C7, #0D9488, transparent 88%) !important;
+            background: linear-gradient(90deg, #0EA5E9, #38BDF8, #14B8A6, rgba(56, 189, 248, 0.08)) !important;
         }
         div[class*="st-key-card_"]:hover,
         [data-testid="stVerticalBlockBorderWrapper"]:hover {
-            border-color: rgba(14, 165, 233, 0.44) !important;
-            box-shadow: 0 14px 34px rgba(15, 23, 42, 0.09) !important;
+            border-color: rgba(14, 165, 233, 0.50) !important;
+            box-shadow: 0 16px 36px rgba(14, 165, 233, 0.13), inset 0 1px 0 #FFFFFF !important;
         }
         .ms-panel-tag {
-            background: #EFF6FF !important;
-            border: 1px solid #BAE6FD !important;
+            border-radius: 999px !important;
+            padding: 3px 10px !important;
+            background: linear-gradient(135deg, #EFF6FF, #E0F2FE) !important;
+            border: 1px solid rgba(56, 189, 248, 0.42) !important;
             color: #0369A1 !important;
-            box-shadow: none !important;
+            box-shadow: 0 2px 6px rgba(14, 165, 233, 0.07) !important;
         }
         [data-testid="stTabs"] h2 {
-            border-left: 3px solid #0284C7 !important;
-            background: linear-gradient(95deg, #0F172A 18%, #0369A1 92%) !important;
+            border-left: 3.5px solid #0EA5E9 !important;
+            background: linear-gradient(95deg, #0B1220 22%, #0284C7 92%) !important;
             -webkit-background-clip: text !important;
             -webkit-text-fill-color: transparent !important;
         }
         [data-testid="stTabs"] h3 {
-            color: #0F172A !important;
+            color: #0B1220 !important;
+        }
+        .st-key-card_eda_answers [data-testid="stMarkdown"] strong {
+            color: #0369A1 !important;
+        }
+        .st-key-card_eda_answers [data-testid="stVerticalBlock"] > [data-testid="stElementContainer"]:nth-child(even):not(:last-child) {
+            padding-bottom: 0.60rem;
+            border-bottom: 1px solid rgba(14, 165, 233, 0.14);
+        }
+        [data-testid="stTabs"] ul li::marker {
+            color: #0EA5E9 !important;
         }
         [data-testid="stTabs"] a {
             color: #0284C7 !important;
@@ -1521,14 +1584,14 @@ def inject_theme_css(authenticated: bool) -> None:
 
         /* Light sliders, checkboxes & radio switchers */
         [data-testid="stSidebar"] [data-testid="stSlider"] {
-            background: #FFFFFF !important;
-            border: 1px solid #CBD5E1 !important;
-            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04) !important;
+            background: rgba(255, 255, 255, 0.90) !important;
+            border: 1px solid rgba(56, 189, 248, 0.34) !important;
+            box-shadow: 0 3px 10px rgba(14, 165, 233, 0.06) !important;
         }
         [data-testid="stSidebar"] [data-testid="stSlider"]:hover,
         [data-testid="stSidebar"] [data-testid="stSlider"]:has([data-dragging="true"]) {
-            border-color: #38BDF8 !important;
-            box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.12) !important;
+            border-color: #0EA5E9 !important;
+            box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.14) !important;
         }
         [data-testid="stSlider"] [data-testid="stWidgetLabel"] p {
             color: #1E293B !important;
@@ -1538,18 +1601,18 @@ def inject_theme_css(authenticated: bool) -> None:
             color: #0284C7 !important;
         }
         [data-testid="stSlider"] [role="group"] > div[data-orientation="horizontal"] > div:first-child {
-            box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.18) !important;
+            box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.14) !important;
         }
         [data-testid="stSlider"]:hover [role="group"] > div[data-orientation="horizontal"] > div:first-child {
-            box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.16), 0 0 8px rgba(2, 132, 199, 0.25) !important;
+            box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.12), 0 0 8px rgba(14, 165, 233, 0.28) !important;
         }
         [data-testid="stSlider"] [role="group"] > div[data-orientation="horizontal"] > div[data-rac] {
             background: radial-gradient(circle at 36% 32%, #FFFFFF 0%, #38BDF8 45%, #0284C7 100%) !important;
             border: 2px solid #FFFFFF !important;
-            box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.22), 0 3px 8px rgba(15, 23, 42, 0.22) !important;
+            box-shadow: 0 0 0 2px rgba(14, 165, 233, 0.25), 0 3px 10px rgba(14, 165, 233, 0.26) !important;
         }
         [data-testid="stSlider"] [role="group"] > div[data-orientation="horizontal"] > div[data-rac]:hover {
-            box-shadow: 0 0 0 5px rgba(14, 165, 233, 0.22), 0 4px 12px rgba(2, 132, 199, 0.32) !important;
+            box-shadow: 0 0 0 5px rgba(14, 165, 233, 0.22), 0 4px 12px rgba(2, 132, 199, 0.34) !important;
         }
         [data-testid="stSlider"] [role="group"] > div[data-orientation="horizontal"] > div[data-rac]:active,
         [data-testid="stSlider"] [role="group"] > div[data-orientation="horizontal"] > div[data-rac]:focus-within,
@@ -1558,9 +1621,9 @@ def inject_theme_css(authenticated: bool) -> None:
             box-shadow: 0 0 0 7px rgba(13, 148, 136, 0.22), 0 5px 14px rgba(13, 148, 136, 0.35) !important;
         }
         [data-testid="stSliderThumbValue"] {
-            background: #FFFFFF !important;
-            border: 1px solid #38BDF8 !important;
-            box-shadow: 0 4px 10px rgba(15, 23, 42, 0.10) !important;
+            background: rgba(255, 255, 255, 0.96) !important;
+            border: 1px solid rgba(56, 189, 248, 0.65) !important;
+            box-shadow: 0 3px 10px rgba(14, 165, 233, 0.14) !important;
         }
         [data-testid="stSliderThumbValue"] p {
             color: #0369A1 !important;
@@ -1568,7 +1631,7 @@ def inject_theme_css(authenticated: bool) -> None:
         [data-testid="stSlider"] [role="group"] > div[data-orientation="horizontal"] > div[data-rac]:active [data-testid="stSliderThumbValue"],
         [data-testid="stSlider"] [role="group"] > div[data-orientation="horizontal"] > div[data-rac]:focus-within [data-testid="stSliderThumbValue"],
         [data-testid="stSlider"] [role="group"] > div[data-orientation="horizontal"] > div[data-rac][data-dragging="true"] [data-testid="stSliderThumbValue"] {
-            background: linear-gradient(135deg, #0284C7 0%, #0D9488 100%) !important;
+            background: linear-gradient(135deg, #0EA5E9 0%, #0D9488 100%) !important;
             border-color: #FFFFFF !important;
         }
         [data-testid="stSlider"] [role="group"] > div[data-orientation="horizontal"] > div[data-rac]:active [data-testid="stSliderThumbValue"] p,
@@ -1584,20 +1647,20 @@ def inject_theme_css(authenticated: bool) -> None:
         }
 
         [data-testid="stCheckbox"] label {
-            background: #F8FAFC !important;
-            border: 1px solid #CBD5E1 !important;
-            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04) !important;
+            background: rgba(255, 255, 255, 0.88) !important;
+            border: 1px solid rgba(148, 163, 184, 0.36) !important;
+            box-shadow: 0 3px 10px rgba(14, 165, 233, 0.05), inset 0 1px 0 #FFFFFF !important;
         }
         [data-testid="stCheckbox"] label:hover {
-            background: #F0F9FF !important;
+            background: rgba(240, 249, 255, 0.96) !important;
             border-color: #38BDF8 !important;
-            box-shadow: 0 4px 12px rgba(2, 132, 199, 0.10) !important;
+            box-shadow: 0 4px 14px rgba(14, 165, 233, 0.12) !important;
         }
         [data-testid="stCheckbox"] label[data-selected="true"],
         [data-testid="stCheckbox"] label:has(input:checked) {
-            background: linear-gradient(135deg, #EFF6FF, #E0F2FE) !important;
-            border: 1px solid #0284C7 !important;
-            box-shadow: 0 4px 12px rgba(2, 132, 199, 0.12), inset 0 -2px 0 #0284C7 !important;
+            background: linear-gradient(135deg, rgba(239, 246, 255, 0.96), rgba(224, 242, 254, 0.90)) !important;
+            border: 1px solid rgba(14, 165, 233, 0.54) !important;
+            box-shadow: 0 4px 14px rgba(14, 165, 233, 0.12), inset 0 1px 0 #FFFFFF !important;
         }
         [data-testid="stCheckbox"] [data-testid="stWidgetLabel"] p {
             color: #1E293B !important;
@@ -1612,9 +1675,9 @@ def inject_theme_css(authenticated: bool) -> None:
         }
         [data-testid="stCheckbox"]:not(:has(input[role="switch"])) label[data-selected="true"] > div:first-of-type,
         [data-testid="stCheckbox"]:not(:has(input[role="switch"])) label:has(input:checked) > div:first-of-type {
-            border-color: #0284C7 !important;
-            background-color: #0284C7 !important;
-            box-shadow: 0 0 8px rgba(2, 132, 199, 0.30) !important;
+            border-color: #0EA5E9 !important;
+            background-color: #0EA5E9 !important;
+            box-shadow: 0 0 10px rgba(14, 165, 233, 0.34) !important;
         }
         [data-testid="stCheckbox"]:not(:has(input[role="switch"])) label:has(input:checked) > div:first-of-type svg {
             color: #FFFFFF !important;
@@ -1622,16 +1685,16 @@ def inject_theme_css(authenticated: bool) -> None:
         }
 
         [data-testid="stRadioGroup"] {
-            background: #F1F5F9 !important;
-            border: 1px solid #CBD5E1 !important;
-            box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.04) !important;
+            background: rgba(239, 246, 255, 0.86) !important;
+            border: 1px solid rgba(56, 189, 248, 0.32) !important;
+            box-shadow: inset 0 1px 2px rgba(14, 165, 233, 0.06) !important;
         }
         [data-testid="stRadioOption"] {
             color: #475569 !important;
         }
         [data-testid="stRadioOption"]:hover {
-            background: #FFFFFF !important;
-            border-color: #BAE6FD !important;
+            background: rgba(255, 255, 255, 0.92) !important;
+            border-color: rgba(125, 211, 252, 0.72) !important;
             color: #0369A1 !important;
         }
         [data-testid="stRadioOption"][data-selected="true"],
@@ -1639,7 +1702,7 @@ def inject_theme_css(authenticated: bool) -> None:
             background: #FFFFFF !important;
             border: 1px solid #38BDF8 !important;
             color: #0369A1 !important;
-            box-shadow: 0 2px 8px rgba(2, 132, 199, 0.14), inset 0 -2px 0 #0284C7 !important;
+            box-shadow: 0 3px 10px rgba(14, 165, 233, 0.14), inset 0 1px 0 #FFFFFF !important;
         }
         [data-testid="stRadioOption"]:not(:has(input:checked)) > div:first-of-type > div:first-of-type {
             background-color: #FFFFFF !important;
@@ -1649,8 +1712,8 @@ def inject_theme_css(authenticated: bool) -> None:
             background-color: #FFFFFF !important;
         }
         [data-testid="stRadioOption"]:has(input:checked) > div:first-of-type > div:first-of-type {
-            background-color: #0284C7 !important;
-            border-color: #0284C7 !important;
+            background-color: #0EA5E9 !important;
+            border-color: #0EA5E9 !important;
         }
         [data-testid="stRadioOption"]:has(input:checked) > div:first-of-type > div:first-of-type > div {
             background-color: #FFFFFF !important;
@@ -1658,44 +1721,50 @@ def inject_theme_css(authenticated: bool) -> None:
 
         /* Light expanders, tooltips, tables, dataframes & alerts */
         [data-testid="stExpander"] {
-            background: #F8FAFC !important;
-            border: 1px solid #CBD5E1 !important;
-            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04) !important;
+            background: rgba(255, 255, 255, 0.84) !important;
+            border: 1px solid rgba(56, 189, 248, 0.30) !important;
+            box-shadow: 0 4px 12px rgba(14, 165, 233, 0.06) !important;
         }
         [data-testid="stExpander"]:hover {
             border-color: #38BDF8 !important;
-            box-shadow: 0 4px 12px rgba(2, 132, 199, 0.10) !important;
+            box-shadow: 0 6px 16px rgba(14, 165, 233, 0.12) !important;
         }
         [data-testid="stExpander"] summary,
         [data-testid="stExpander"] summary p {
-            color: #0F172A !important;
+            color: #0B1220 !important;
         }
         [data-testid="stExpander"] summary:hover {
-            background: #EFF6FF !important;
+            background: rgba(239, 246, 255, 0.90) !important;
         }
         [data-testid="stExpander"] details[open] > summary {
-            background: #E0F2FE !important;
-            border-bottom: 1px solid #BAE6FD !important;
+            background: linear-gradient(135deg, #EFF6FF, #E0F2FE) !important;
+            border-bottom: 1px solid rgba(56, 189, 248, 0.36) !important;
         }
         [data-testid="stExpander"] summary [data-testid="stIconMaterial"] {
             color: #0284C7 !important;
         }
-        [data-testid="stTooltipIcon"] button {
+        [data-testid="stTooltipIcon"] button,
+        [data-testid="stTooltipIcon"] button svg {
             color: #0284C7 !important;
+            stroke: #0284C7 !important;
+            opacity: 0.90 !important;
         }
-        [data-testid="stTooltipIcon"] button:hover {
+        [data-testid="stTooltipIcon"] button:hover,
+        [data-testid="stTooltipIcon"] button:hover svg {
             color: #0369A1 !important;
+            stroke: #0369A1 !important;
+            opacity: 1 !important;
             filter: none !important;
         }
         [data-testid="stTable"] {
-            border: 1px solid #CBD5E1 !important;
-            background: #FFFFFF !important;
-            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05) !important;
+            border: 1px solid rgba(56, 189, 248, 0.30) !important;
+            background: rgba(255, 255, 255, 0.96) !important;
+            box-shadow: 0 6px 18px rgba(14, 165, 233, 0.07) !important;
         }
         [data-testid="stTable"] th {
             background: linear-gradient(180deg, #EFF6FF, #E0F2FE) !important;
             color: #0369A1 !important;
-            border-bottom: 1px solid #BAE6FD !important;
+            border-bottom: 1px solid rgba(56, 189, 248, 0.34) !important;
         }
         [data-testid="stTable"] td {
             color: #1E293B !important;
@@ -1708,17 +1777,17 @@ def inject_theme_css(authenticated: bool) -> None:
             background: #F0F9FF !important;
         }
         [data-testid="stDataFrame"] {
-            border: 1px solid #CBD5E1 !important;
-            background: #FFFFFF !important;
-            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05) !important;
+            border: 1px solid rgba(56, 189, 248, 0.30) !important;
+            background: rgba(255, 255, 255, 0.96) !important;
+            box-shadow: 0 6px 18px rgba(14, 165, 233, 0.07) !important;
         }
         [data-testid="stDataFrame"] [data-testid="stDataFrameResizable"] canvas {
-            filter: invert(0.955) hue-rotate(180deg) contrast(0.96) !important;
+            filter: invert(0.968) hue-rotate(180deg) brightness(1.02) contrast(0.97) !important;
         }
         [data-testid="stDataFrame"] [data-testid="stElementToolbar"] {
-            background: rgba(255, 255, 255, 0.94) !important;
-            border: 1px solid #CBD5E1 !important;
-            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.10) !important;
+            background: rgba(255, 255, 255, 0.96) !important;
+            border: 1px solid rgba(56, 189, 248, 0.36) !important;
+            box-shadow: 0 4px 12px rgba(14, 165, 233, 0.12) !important;
         }
         [data-testid="stDataFrame"] [data-testid="stElementToolbar"] button {
             color: #334155 !important;
@@ -1728,10 +1797,10 @@ def inject_theme_css(authenticated: bool) -> None:
             color: #0284C7 !important;
         }
         [data-testid="stAlert"] {
-            background: linear-gradient(135deg, #EFF6FF, #F8FAFC) !important;
-            border: 1px solid #93C5FD !important;
-            color: #0F172A !important;
-            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06) !important;
+            background: linear-gradient(135deg, rgba(239, 246, 255, 0.96), rgba(248, 250, 252, 0.96)) !important;
+            border: 1px solid rgba(56, 189, 248, 0.42) !important;
+            color: #0B1220 !important;
+            box-shadow: 0 4px 16px rgba(14, 165, 233, 0.08) !important;
         }
         [data-testid="stAlert"] p,
         [data-testid="stAlert"] svg {
@@ -1754,10 +1823,10 @@ def inject_theme_css(authenticated: bool) -> None:
             color: #991B1B !important;
         }
         [data-testid="stToast"] {
-            background: #FFFFFF !important;
-            border: 1px solid #BAE6FD !important;
-            color: #0F172A !important;
-            box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14) !important;
+            background: rgba(255, 255, 255, 0.97) !important;
+            border: 1px solid rgba(56, 189, 248, 0.45) !important;
+            color: #0B1220 !important;
+            box-shadow: 0 12px 28px rgba(14, 165, 233, 0.16) !important;
         }
         [data-testid="stPlotlyChart"] .modebar {
             background: transparent !important;
@@ -2454,6 +2523,11 @@ def inject_theme_css(authenticated: bool) -> None:
         padding: 0 !important;
         margin: 0 !important;
         background: linear-gradient(95deg, #F8FAFC 15%, #BAE6FD 65%, #38BDF8 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }}
+    .ms-hero-title .ms-hero-accent {{
+        background: linear-gradient(95deg, #38BDF8 10%, #22D3EE 58%, #2DD4BF 100%);
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
     }}
@@ -3844,13 +3918,13 @@ def tidy(fig, height=430, title=None):
             "rgba(56, 189, 248, 0.18)",
         )
     else:
-        title_color, plot_bg, font_color = "#0F172A", "rgba(241, 246, 253, 0.72)", "#0F172A"
-        hover_bg, hover_border, hover_font = "rgba(255, 255, 255, 0.98)", "#0284C7", "#0F172A"
+        title_color, plot_bg, font_color = "#0B1220", "rgba(240, 247, 255, 0.64)", "#0F172A"
+        hover_bg, hover_border, hover_font = "rgba(255, 255, 255, 0.98)", "#0EA5E9", "#0B1220"
         legend_color, tick_color, axis_title_color = "#334155", "#334155", "#475569"
         grid_color, zero_color, line_color = (
-            "rgba(15, 23, 42, 0.08)",
-            "rgba(15, 23, 42, 0.14)",
-            "rgba(148, 163, 184, 0.45)",
+            "rgba(14, 165, 233, 0.11)",
+            "rgba(14, 165, 233, 0.20)",
+            "rgba(148, 163, 184, 0.42)",
         )
 
     fig.update_layout(
@@ -4292,7 +4366,7 @@ def render_hero_header(f: pd.DataFrame, df: pd.DataFrame, no_outliers: bool) -> 
             </div>
             <div class="ms-hero-title-row">
                 {hero_pulse}
-                <h1 class="ms-hero-title">Hospital Inpatient Discharges Dashboard</h1>
+                <h1 class="ms-hero-title">Hospital Inpatient Discharges <span class="ms-hero-accent">Dashboard</span></h1>
             </div>
             <p class="ms-hero-sub">
                 <strong>For hospital administrators, clinicians and operations managers</strong> - see which diagnoses keep
@@ -4335,7 +4409,7 @@ def render_dashboard_tab(f: pd.DataFrame) -> None:
             "2 · How does severity change the bill?",
             "Total charges for each severity level. Box = middle 50% of bills, solid line = median, dashed line = mean.",
         )
-        c1, c2 = st.columns(2)
+        c1, c2 = st.columns([1.28, 1])
         log_scale = c1.checkbox(
             "Log scale (recommended)", value=True, key="box_log",
             help="Charges are heavily skewed; a log axis keeps every box readable.",
